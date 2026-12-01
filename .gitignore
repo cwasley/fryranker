@@ -33,3 +33,4 @@ next-env.d.ts
 
 # Browser automation output
 .playwright-mcp
+.env*
