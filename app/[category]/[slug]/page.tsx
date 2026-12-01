@@ -76,7 +76,7 @@ export default async function ItemPage({ params }: PageProps<'/[category]/[slug]
       const { wins, losses } = matchups.record(ranked.id, other.id)
       return { other, split: split(ranked.score, other.score, wins, losses) }
     })
-  const favored = opponents.filter((o) => o.split.pct > 50).length
+  const favored = opponents.filter((o) => !o.other.isNew && o.split.pct > 50).length
   const above = standings.items[ranked.rank - 2]
   const below = standings.items[ranked.rank]
   const tags = category.key === 'fries' ? [ranked.kind, ...ranked.tags] : ranked.tags
