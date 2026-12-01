@@ -1,14 +1,8 @@
 import type { NeonQueryFunction } from '@neondatabase/serverless'
-import { categoryList, type Category } from './categories'
+import { categoryList } from './categories'
 import { START_SCORE } from './elo'
 
 type Sql = NeonQueryFunction<false, false>
-
-/**
- * Before `items`, each category kept scores in its own table. Those tables are no longer read or
- * written; `setupDatabase` copies them into `items` once and leaves them in place for a rollback.
- */
-const LEGACY_KIND_COLUMN: Record<Category['key'], string> = { fries: 'style', sauces: 'restaurant' }
 
 /** Creates any missing tables and adds rows for new items. Safe to run any number of times. */
 export async function setupDatabase(sql: Sql, log: (line: string) => void = console.log) {
@@ -28,17 +22,10 @@ export async function setupDatabase(sql: Sql, log: (line: string) => void = cons
     `,
     // Local spots (`source = 'local'`) belong to a city board; chains leave it null.
     sql`ALTER TABLE items ADD COLUMN IF NOT EXISTS city TEXT`,
-    // While a deploy switches from the old per-category tables to `items`, the old code is still
-    // live for a minute or two. This trigger copies its score updates across so no vote is lost.
-    sql`
-      CREATE OR REPLACE FUNCTION mirror_legacy_scores() RETURNS trigger AS $$
-      BEGIN
-        UPDATE items SET score = NEW.score, battles = NEW.battles
-        WHERE category = TG_TABLE_NAME AND id = NEW.id;
-        RETURN NEW;
-      END
-      $$ LANGUAGE plpgsql
-    `,
+    // Old per-category score tables and their mirror trigger. Every setup drops these, so never
+    // reuse the names.
+    sql`DROP TABLE IF EXISTS fries, sauces`,
+    sql`DROP FUNCTION IF EXISTS mirror_legacy_scores()`,
     sql`
       CREATE TABLE IF NOT EXISTS vote_events (
         id BIGSERIAL PRIMARY KEY,
@@ -105,34 +92,6 @@ export async function setupDatabase(sql: Sql, log: (line: string) => void = cons
   log('Tables ready.')
 
   for (const category of categoryList) {
-    // Carry scores over first, so new rows below never shadow a real score with the default.
-    const [{ found }] = (await sql`SELECT to_regclass(${category.key}) IS NOT NULL AS found`) as {
-      found: boolean
-    }[]
-    if (found) {
-      const table = sql.unsafe(category.key)
-      const kind = sql.unsafe(LEGACY_KIND_COLUMN[category.key])
-      const [, copied] = await sql.transaction([
-        // Holds off votes from the old code for the few milliseconds between the copy and the
-        // trigger, so none can land in the gap.
-        sql`LOCK TABLE ${table} IN SHARE ROW EXCLUSIVE MODE`,
-        sql`
-          INSERT INTO items (category, id, name, kind, score, battles)
-          SELECT ${category.key}, id, name, ${kind}, score, battles FROM ${table}
-          ON CONFLICT (category, id) DO NOTHING
-          RETURNING id
-        `,
-        sql`
-          CREATE OR REPLACE TRIGGER mirror_to_items
-          AFTER UPDATE OF score, battles ON ${table}
-          FOR EACH ROW EXECUTE FUNCTION mirror_legacy_scores()
-        `,
-      ])
-      log(
-        `${category.navLabel}: copied ${copied.length} scores from the old ${category.key} table.`
-      )
-    }
-
     const added = (await sql.transaction(
       category.items.map(
         (item) => sql`

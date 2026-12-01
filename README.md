@@ -39,7 +39,7 @@ Outside production the app reads only `TEST_DATABASE_URL` and fails if it's miss
 
 Every Vercel build runs `scripts/setup-db.ts` first. It picks the database by `VERCEL_ENV`, like the app, so preview builds set up the test database and production builds set up production. Adding an item is just a data entry: the next deploy adds its row.
 
-`lib/schema.ts` holds the schema. Before `items`, scores lived in separate `fries` and `sauces` tables. Setup copies them into `items` once and adds a trigger that mirrors the old code's updates during the deploy that switches over. The old tables stay until that deploy has settled (see Housekeeping in `TODOS.md`).
+`lib/schema.ts` holds the schema. Every category's scores live in one `items` table, keyed by category and id. Setup drops the old per-category `fries` and `sauces` tables, so don't reuse those names.
 
 ## How it works
 
