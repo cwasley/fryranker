@@ -1,23 +1,14 @@
+import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 import type { Category } from './categories'
+import { DATA_REVALIDATE, VOTES_TAG } from './data-cache'
 import { db } from './db'
 import { START_SCORE } from './elo'
 import type { Item } from './items'
+import { NEW_UNTIL, type MatchupRow, type Ranked } from './rank'
 
-export type Ranked = Item & {
-  score: number
-  battles: number
-  /** Position among the board's established items. New spots come after them. */
-  rank: number
-  /** Too few votes for a rank yet (new chains and local spots alike). */
-  isNew: boolean
-}
-
-/** Items show as "New" instead of a rank until they have this many votes. */
-export const NEW_UNTIL = 15
-
-/** "#4", or "New" for a spot still being ranked. */
-export const rankLabel = (item: Ranked) => (item.isNew ? 'New' : `#${item.rank}`)
+// Client-safe pieces live in `lib/rank.ts` so the ranker doesn't bundle this server module.
+export { NEW_UNTIL, rankLabel, type MatchupRow, type Ranked } from './rank'
 
 export type Standings = {
   /** Established items by points, then new spots by points. */
@@ -29,11 +20,18 @@ export type Standings = {
 
 export type HeadToHead = { wins: number; losses: number }
 
-/** Every item's score and battle count, read once per render. */
+type ScoreRow = { id: number; score: number; battles: number }
+
+/** Every item's score and battle count, shared by every page (see `lib/data-cache.ts`). */
+const readScores = unstable_cache(
+  async (key: Category['key']) =>
+    (await db()`SELECT id, score, battles FROM items WHERE category = ${key}`) as ScoreRow[],
+  ['scores'],
+  { revalidate: DATA_REVALIDATE, tags: [VOTES_TAG] }
+)
+
 const getScores = cache(async (category: Category) => {
-  const rows = (await db()`
-    SELECT id, score, battles FROM items WHERE category = ${category.key}
-  `) as { id: number; score: number; battles: number }[]
+  const rows = await readScores(category.key)
   return new Map(rows.map((row) => [row.id, row]))
 })
 
@@ -74,10 +72,20 @@ export const scopeOf = (...items: Item[]) => items.find((item) => item.city)?.ci
 
 const pairKey = (a: number, b: number) => (a < b ? `${a}:${b}` : `${b}:${a}`)
 
+type PairRow = { a: number; b: number; a_wins: number; b_wins: number }
+
+/** Every pair's head-to-head record, shared by every page (see `lib/data-cache.ts`). */
+const readMatchups = unstable_cache(
+  async (key: Category['key']) =>
+    (await db()`
+      SELECT a, b, a_wins, b_wins FROM matchups WHERE category = ${key}
+    `) as PairRow[],
+  ['matchups'],
+  { revalidate: DATA_REVALIDATE, tags: [VOTES_TAG] }
+)
+
 export const getMatchups = cache(async (category: Category) => {
-  const rows = (await db()`
-    SELECT a, b, a_wins, b_wins FROM matchups WHERE category = ${category.key}
-  `) as { a: number; b: number; a_wins: number; b_wins: number }[]
+  const rows = await readMatchups(category.key)
   const pairs = new Map(rows.map((row) => [pairKey(row.a, row.b), row]))
   return {
     /** Head-to-head record of `id` against `opponent`, counted since matchups were first logged. */
@@ -97,8 +105,5 @@ export type Matchups = Awaited<ReturnType<typeof getMatchups>>
 
 /** Matchup pages stay out of search results until their split comes from direct votes. */
 export { DIRECT_VOTES as INDEXABLE_MATCHUP_VOTES } from './reveal'
-
-/** Compact `[a, b, aWins, bWins]` rows for the client, which looks up splits as people vote. */
-export type MatchupRow = [number, number, number, number]
 
 export const MATCHUPS_SINCE = 'November 2026'

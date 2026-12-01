@@ -17,9 +17,10 @@ import {
 import { formatCount } from '@/lib/text'
 import { social } from '@/lib/metadata'
 
-export const revalidate = 600
+export const revalidate = 3600
 
-// Rendered on first request, then cached: there are hundreds of pairs.
+// Rendered on first request, then cached: there are about 2,000 pairs, and crawlers walk them
+// all. A vote marks them stale sooner (lib/data-cache.ts).
 export const generateStaticParams = () => []
 
 type Params = PageProps<'/[category]/[slug]/vs/[other]'>['params']
