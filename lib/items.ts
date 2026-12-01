@@ -28,3 +28,10 @@ export const isLocal = (item: Item) => item.city !== undefined
 export const directionsUrl = (item: Item) =>
   item.place &&
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.name}, ${item.place.address}`)}`
+
+/**
+ * Whether these items share a board: no two are local spots from different cities. Chains are on
+ * every board.
+ */
+export const sameBoard = (...items: Item[]) =>
+  new Set(items.flatMap((item) => (item.city === undefined ? [] : [item.city]))).size <= 1

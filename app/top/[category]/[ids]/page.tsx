@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Barcode from '@/components/Barcode'
 import { getCategory, itemPath } from '@/lib/categories'
+import { sameBoard } from '@/lib/items'
 import { parseShare } from '@/lib/share'
 import { getStandings, rankLabel, scopeOf } from '@/lib/standings'
 import { list } from '@/lib/text'
@@ -37,9 +38,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function SharePage({ params }: { params: Params }) {
   const { category, picks } = await load(params)
-  const { items } = await getStandings(category, scopeOf(...picks))
-  const crowdRank = (id: number) => {
-    const entry = items.find((other) => other.id === id)
+  // Someone's top 5 can mix local spots from two cities. Each spot is ranked on its own city's
+  // board, and chains on the list's city if it has just one, else on the national board.
+  const city = sameBoard(...picks) ? scopeOf(...picks) : undefined
+  const boards = await Promise.all(picks.map((item) => getStandings(category, item.city ?? city)))
+  const crowdRank = (index: number) => {
+    const entry = boards[index].items.find((other) => other.id === picks[index].id)
     return entry ? rankLabel(entry) : ''
   }
 
@@ -58,10 +62,10 @@ export default async function SharePage({ params }: { params: Params }) {
         <p className="meta">FryRanker · {category.navLabel}</p>
         <hr />
         <ol>
-          {picks.map((item) => (
+          {picks.map((item, index) => (
             <li key={item.id}>
               <Link href={itemPath(category, item)}>{item.name}</Link>
-              <span className="crowd-rank">Crowd {crowdRank(item.id)}</span>
+              <span className="crowd-rank">Crowd {crowdRank(index)}</span>
             </li>
           ))}
         </ol>

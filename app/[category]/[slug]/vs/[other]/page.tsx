@@ -5,6 +5,7 @@ import Breadcrumbs from '@/components/Breadcrumbs'
 import Disc from '@/components/Disc'
 import Name from '@/components/Name'
 import { findItem, getCategory, itemPath, matchupPath } from '@/lib/categories'
+import { sameBoard } from '@/lib/items'
 import { source, split } from '@/lib/reveal'
 import {
   getMatchups,
@@ -29,7 +30,8 @@ async function load(params: Params) {
   const category = getCategory(key)
   const a = category && findItem(category, slug)
   const b = category && findItem(category, other)
-  if (!category || !a || !b || a.id === b.id) notFound()
+  // A local spot is only ranked on its own city's board, so two cities' spots have no matchup.
+  if (!category || !a || !b || a.id === b.id || !sameBoard(a, b)) notFound()
   const canonical = matchupPath(category, a, b)
   if (canonical !== `${category.base}/${slug}/vs/${other}`) permanentRedirect(canonical)
 
