@@ -319,6 +319,49 @@ nav.tabs a[aria-current] {
   color: var(--red);
 }
 
+.hint {
+  margin: -6px 0 14px;
+  color: var(--soft);
+  font-size: 15px;
+  font-weight: 700;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+
+.hint.done {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hint .keys {
+  display: none;
+}
+
+.hint kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 5px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hint .touch {
+    display: none;
+  }
+
+  .hint .keys {
+    display: inline;
+  }
+}
+
 /* Duel */
 .duel {
   display: grid;

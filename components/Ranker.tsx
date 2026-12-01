@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import {
   categories,
   citiesFor,
@@ -307,6 +307,27 @@ export default function Ranker({
     setTimeout(next, REVEAL_MS)
   }
 
+  const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    if (round.picks.length >= ROUND) return
+    const target = event.target instanceof Element ? event.target : null
+    if (target?.closest('input, textarea, select, [contenteditable]')) return
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      vote(event.key === 'ArrowLeft' ? 0 : 1, event.timeStamp)
+    } else if (event.key === ' ' && !target?.closest('button, a') && pair && !picked) {
+      // A focused button or link already handles space itself.
+      event.preventDefault()
+      next()
+    }
+  })
+
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onKey(event)
+    window.addEventListener('keydown', listener)
+    return () => window.removeEventListener('keydown', listener)
+  }, [])
+
   if (round.picks.length >= ROUND && !picked) {
     return (
       <Receipt
@@ -369,6 +390,15 @@ export default function Ranker({
       <h2 className="ask cond">
         Which is <em>better?</em>
       </h2>
+      {/* In the cached HTML for everyone, and only faded after the first pick, so it never
+          shifts the duel. */}
+      <p className={`hint${cast ? ' done' : ''}`}>
+        <span className="touch">Tap the one you&apos;d rather eat. {ROUND} picks a round.</span>
+        <span className="keys">
+          Click the one you&apos;d rather eat, or press <kbd>←</kbd> or <kbd>→</kbd>.{' '}
+          <kbd>Space</kbd> skips.
+        </span>
+      </p>
 
       <div className={`duel${picked ? ' revealed' : ''}`}>
         {([0, 1] as const).map((index) => {
