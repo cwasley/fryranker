@@ -9,7 +9,7 @@ import Ranker from '@/components/Ranker'
 import SuggestSpot from '@/components/SuggestSpot'
 import { categoryList, citiesFor, cityPath, getCategory, itemPath } from '@/lib/categories'
 import { getCity } from '@/lib/cities'
-import { directionsUrl, isLocal } from '@/lib/items'
+import { directionsUrl, isLocal, withoutAbout } from '@/lib/items'
 import { social } from '@/lib/metadata'
 import { placeSearchEnabled } from '@/lib/places'
 import { absoluteUrl } from '@/lib/site'
@@ -80,7 +80,7 @@ export default async function CityPage({ params }: { params: Params }) {
 
       <Ranker
         categoryKey={category.key}
-        standings={standings.items}
+        standings={standings.items.map(withoutAbout)}
         totalVotes={standings.totalVotes}
         matchups={matchups.rows}
         cityKey={city.key}

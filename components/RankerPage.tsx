@@ -6,6 +6,7 @@ import { boardFaq } from '@/lib/faq'
 import MenuBoard from '@/components/MenuBoard'
 import Ranker from '@/components/Ranker'
 import { itemPath, type Category } from '@/lib/categories'
+import { withoutAbout } from '@/lib/items'
 import { absoluteUrl, site } from '@/lib/site'
 import { getMovement } from '@/lib/movement'
 import { getMatchups, getStandings } from '@/lib/standings'
@@ -47,7 +48,7 @@ export default async function RankerPage({ category }: { category: Category }) {
       </h1>
       <Ranker
         categoryKey={category.key}
-        standings={items}
+        standings={items.map(withoutAbout)}
         totalVotes={totalVotes}
         matchups={matchups.rows}
       />
