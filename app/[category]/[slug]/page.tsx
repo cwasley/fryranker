@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import Disc from '@/components/Disc'
+import Faq from '@/components/Faq'
+import { itemFaq } from '@/lib/faq'
 import Name from '@/components/Name'
 import {
   categoryList,
@@ -80,6 +82,17 @@ export default async function ItemPage({ params }: PageProps<'/[category]/[slug]
   const above = standings.items[ranked.rank - 2]
   const below = standings.items[ranked.rank]
   const tags = category.key === 'fries' ? [ranked.kind, ...ranked.tags] : ranked.tags
+  const faq = itemFaq({
+    category,
+    ranked,
+    total,
+    scope,
+    favored,
+    totalVotes: standings.totalVotes,
+    leader: standings.items[0],
+    neighbors: [above, below],
+    record: (other) => matchups.record(ranked.id, other.id),
+  })
 
   return (
     <main className="page">
@@ -162,6 +175,13 @@ export default async function ItemPage({ params }: PageProps<'/[category]/[slug]
             <p>{ranked.note}</p>
           </section>
 
+          {ranked.about && (
+            <section className="story">
+              <h2 className="cond">About {ranked.fullName}</h2>
+              <p>{ranked.about}</p>
+            </section>
+          )}
+
           {ranked.place && (
             <section className="order-ticket">
               <h2 className="cond">Where to get them</h2>
@@ -180,6 +200,8 @@ export default async function ItemPage({ params }: PageProps<'/[category]/[slug]
           >
             Vote on {ranked.name}
           </a>
+
+          <Faq title={`${ranked.name} questions`} entries={faq} />
         </div>
 
         <section className="odds" aria-labelledby="h2h">

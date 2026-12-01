@@ -1012,6 +1012,66 @@ nav.tabs a[aria-current] {
   margin: 0 0 16px;
 }
 
+.story {
+  margin: 0 0 20px;
+}
+
+.story h2 {
+  font-size: 22px;
+  margin: 0 0 6px;
+}
+
+.story p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* Search copy: the ranker's intro and every FAQ */
+.intro,
+.faq {
+  max-width: 720px;
+}
+
+.intro {
+  margin-top: 48px;
+}
+
+.intro h2,
+.faq h2 {
+  font-size: 34px;
+  margin: 0 0 8px;
+}
+
+.intro p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.faq {
+  margin-top: 32px;
+}
+
+.faq h3 {
+  margin: 18px 0 4px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.faq p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.intro a,
+.faq a {
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
 .lede a {
   text-decoration-color: var(--red);
   text-decoration-thickness: 2px;

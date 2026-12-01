@@ -9,6 +9,8 @@ export const fries: Item[] = [
     kind: 'Shoestring',
     tags: ['Thin + snappy', 'Salt-forward', 'Dip-friendly', 'Classic'],
     note: 'Iconic shoestrings: quick crunch, fast melt, pure salt-and-potato simplicity.',
+    about:
+      "McDonald's cuts its fries thin and fries them in a canola-blend oil. In the US they're also made with natural beef flavor, so they aren't vegetarian. They're at their best in the first few minutes, when the outside snaps and the inside is still fluffy.",
   },
   {
     id: 1,
@@ -18,6 +20,8 @@ export const fries: Item[] = [
     kind: 'Boardwalk',
     tags: ['Thick cut', 'Peanut oil', 'Soft center', 'Best fresh'],
     note: 'Hand-cut heft with a soft interior; peanut oil aroma does a lot of the heavy lifting.',
+    about:
+      'Five Guys cuts its fries in each restaurant from whole potatoes and cooks them twice in peanut oil. Order them Five Guys style (plain) or Cajun style, and expect an extra scoop thrown in the bag.',
   },
   {
     id: 2,
@@ -27,6 +31,8 @@ export const fries: Item[] = [
     kind: 'Waffle',
     tags: ['Waffle pockets', 'Crisp edges', 'Sauce sponge', 'Balanced salt'],
     note: 'Waffles = texture + maximum sauce capacity. Peak performance with dipping.',
+    about:
+      "Chick-fil-A's waffle fries keep the potato skin on and are cooked in canola oil. The lattice cut gives every fry crisp edges and little pockets that hold sauce, which is why most orders come with a cup of Chick-fil-A Sauce or Polynesian.",
   },
   {
     id: 3,
@@ -36,6 +42,8 @@ export const fries: Item[] = [
     kind: 'Crinkle Cut',
     tags: ['Crinkle ridges', 'Crispy shell', 'Soft middle', 'Sauce-ready'],
     note: 'Crinkle geometry brings crunch and grip. Feels engineered (in a good way).',
+    about:
+      "Shake Shack's fries are crinkle-cut and made from Yukon Gold potatoes. The chain tried hand-cut fries in 2013 and brought the crinkle cut back in 2014 after regulars missed it. Order them plain, with cheese sauce, or with a cup of ShackSauce.",
   },
   {
     id: 4,
@@ -45,6 +53,8 @@ export const fries: Item[] = [
     kind: 'Cajun Fries',
     tags: ['Cajun spice', 'Peppery heat', 'Crunchy edges', 'Bold seasoning'],
     note: 'Spice-first fries that play well with a creamy dip. Loud in the best way.',
+    about:
+      "Popeyes coats its fries in Cajun seasoning, so they arrive peppery and orange. They're made to sit next to spicy fried chicken, and a creamy dip like Blackened Ranch or Mardi Gras Mustard calms them down.",
   },
   {
     id: 5,
@@ -54,6 +64,8 @@ export const fries: Item[] = [
     kind: 'Curly',
     tags: ['Curly chaos', 'Seasoned', 'Textural mix', 'Snackable'],
     note: 'Curly fries are a rollercoaster: crunchy bits, soft coils, constant surprises.',
+    about:
+      "Arby's curly fries are spiral-cut potatoes in a seasoned coating with paprika, onion and garlic. The coils cook unevenly, so every order has crunchy tips, softer middles and seasoning in every bend.",
   },
   {
     id: 6,
@@ -63,6 +75,8 @@ export const fries: Item[] = [
     kind: 'Natural Cut',
     tags: ['Skin-on', 'Sturdy', 'Salt + pepper', 'Reliable'],
     note: 'Skin-on sturdiness. Not always the crispiest, but it holds up.',
+    about:
+      "Wendy's switched to natural-cut, skin-on fries with sea salt in 2010, then reworked them in 2021 to stay hot and crispy longer, especially for delivery. They also come loaded as Baconator Fries or chili cheese fries.",
   },
   {
     id: 7,
@@ -72,6 +86,8 @@ export const fries: Item[] = [
     kind: 'Seasoned',
     tags: ['Seasoned dust', 'Crisp edges', 'Savory', 'Snack mode'],
     note: 'That seasoned dust is the point. Crisp edges + savory hit = addictive.',
+    about:
+      "Wingstop cuts its fries in-house every day and tosses them in a sweet-and-salty seasoning. They're built to go with wings and ranch, and Voodoo Fries add cheese sauce and Cajun seasoning.",
   },
   {
     id: 8,
@@ -81,6 +97,8 @@ export const fries: Item[] = [
     kind: 'Fresh Cut',
     tags: ['Fresh potato', 'Soft bite', 'Light salt', 'Best animal-style'],
     note: "Fresh cut and simple. If you're judging strictly on crispiness, it's polarizing.",
+    about:
+      'In-N-Out cuts whole potatoes in every store and fries them once, in sunflower oil, so they taste more like potato than crunch. Regulars who want them crispier order them well-done, and Animal Style adds cheese, grilled onions and spread.',
   },
   {
     id: 9,
@@ -90,6 +108,8 @@ export const fries: Item[] = [
     kind: 'Thick Cut',
     tags: ['Thick cut', 'Soft center', 'Lightly crisp', 'Classic fast-food'],
     note: 'Hefty and straightforward—more potato-forward than crunchy.',
+    about:
+      "Burger King's fries are a thicker cut than McDonald's, with a soft, potato-heavy center and a light outer crunch. They're the default side with a Whopper; BK's onion rings are the usual swap for more crunch.",
   },
   {
     id: 10,
@@ -108,6 +128,8 @@ export const fries: Item[] = [
     kind: 'Famous Seasoned',
     tags: ['Max seasoning', 'Crisp shell', 'Garlic notes', 'Late-night hero'],
     note: "Aggressively seasoned. The 'how is this so good?' drive-thru classic.",
+    about:
+      "Checkers and Rally's are one chain under two names, and both serve Famous Seasoned Fries. A seasoned batter goes on before frying, which gives them a crisp shell and a peppery, garlicky taste that holds up in the bag.",
   },
   {
     id: 12,
@@ -117,6 +139,8 @@ export const fries: Item[] = [
     kind: 'Shoestring',
     tags: ['Ultra thin', 'Crispy', 'Salty', 'Snackable'],
     note: 'Thin and crispy—feels like a fry that wants to be eaten by the handful.',
+    about:
+      "Steak 'n Shake's thin fries are some of the crispiest on the board. In 2025 the chain switched to frying them in beef tallow, the way many fast food fries were made before the 1990s.",
   },
   {
     id: 13,
@@ -126,6 +150,8 @@ export const fries: Item[] = [
     kind: 'Crinkle Cut',
     tags: ['Crinkle', 'Buttery vibe', 'Soft middle', 'Comfort'],
     note: 'Comfort crinkles. Plush texture; great with a rich burger.',
+    about:
+      "Culver's crinkle-cut fries are thick, soft in the middle and lightly crisp on the ridges. The Wisconsin chain is better known for ButterBurgers and frozen custard, and the fries are made to sit next to both.",
   },
   {
     id: 14,
@@ -135,6 +161,8 @@ export const fries: Item[] = [
     kind: 'Nacho Fries',
     tags: ['Nacho spice', 'Warm cumin', 'Dip-required', 'Limited-time hype'],
     note: 'Seasoning-forward with a signature nacho vibe. Built for cheese sauce.',
+    about:
+      'Taco Bell launched Nacho Fries in 2018: fries in a bold, cumin-heavy seasoning with a cup of nacho cheese sauce for dipping. They come and go as a limited-time item, and Nacho Fries BellGrande piles on beef, cheese, sour cream and pico de gallo.',
   },
   {
     id: 15,
@@ -144,6 +172,8 @@ export const fries: Item[] = [
     kind: 'Classic',
     tags: ['Medium cut', 'Light crisp', 'Neutral salt', 'Reliable'],
     note: "A classic middle-of-the-road fry that can surprise you when it's fresh.",
+    about:
+      "Jack in the Box serves two kinds of fries: medium-cut classics and seasoned curly fries. These are the classics, a middle-of-the-road fry that's at its best straight out of the fryer.",
   },
   {
     id: 16,
@@ -153,6 +183,8 @@ export const fries: Item[] = [
     kind: 'Crinkle Cut',
     tags: ['Crinkle', 'Crisp edges', 'Salt-forward', 'Hot-sauce friendly'],
     note: 'Crinkles with fast-food swagger. Hot sauce compatibility is elite.',
+    about:
+      "Del Taco is one of the few taco chains with real fries on the menu. They're crinkle-cut and salty, and also come loaded as Chili Cheese Fries or Carne Asada Fries.",
   },
   {
     id: 17,
@@ -162,6 +194,8 @@ export const fries: Item[] = [
     kind: 'Tots',
     tags: ['Tater tots', 'Crispy outside', 'Fluffy inside', 'Cheese-ready'],
     note: 'Not a fry, but it belongs here. Peak with chili + cheese.',
+    about:
+      "Sonic serves fries, but its tater tots are the side people pull in for. They're crisp outside and fluffy inside, and come plain or loaded as Chili Cheese Tots.",
   },
   {
     id: 18,
@@ -171,6 +205,8 @@ export const fries: Item[] = [
     kind: 'Crinkle Cut',
     tags: ['Crinkle', 'Soft middle', 'Snackable', 'Slider companion'],
     note: 'Crinkles made for tiny burgers. Hits different at 1 a.m.',
+    about:
+      'White Castle has made its small steamed sliders since 1921, and its crinkle-cut fries are their sidekick. Order them by the sack with the burgers, or swap in onion chips.',
   },
   {
     id: 19,
@@ -180,6 +216,8 @@ export const fries: Item[] = [
     kind: 'Natural Cut',
     tags: ['Natural cut', 'Crispy', 'Salted', 'Thick'],
     note: 'Underrated natural-cut fries. Crispy outside, fluffy inside.',
+    about:
+      "Carl's Jr. and Hardee's share an owner and a menu, natural-cut fries included. They're skin-on, crisp outside and fluffy inside, and easy to overlook next to the chains' big charbroiled burgers.",
   },
   {
     id: 20,
@@ -189,6 +227,8 @@ export const fries: Item[] = [
     kind: 'Crinkle Cut',
     tags: ['Crinkle', 'Crispy', "Cane's sauce", 'Chicken companion'],
     note: "Built for dunking in Cane's sauce. The perfect chicken finger sidekick.",
+    about:
+      "Raising Cane's keeps a tiny menu: chicken fingers, crinkle-cut fries, Texas toast, coleslaw and Cane's Sauce. The fries are crinkle-cut, lightly salted and made for dunking in that sauce.",
   },
   {
     id: 21,
@@ -198,6 +238,8 @@ export const fries: Item[] = [
     kind: 'Basket Fries',
     tags: ['Classic cut', 'Salted', 'Basket style', 'Drive-in vibes'],
     note: 'Old-school basket fries. Best with a Blizzard chaser.',
+    about:
+      "Dairy Queen's fries are a classic straight cut, served in baskets with burgers and chicken strips. They're the supporting act at a chain known for Blizzards and Dilly Bars.",
   },
   {
     id: 22,
@@ -207,6 +249,8 @@ export const fries: Item[] = [
     kind: 'Crinkle Cut',
     tags: ['Crinkle', 'Crispy', 'Boardwalk classic', 'Hot dog companion'],
     note: 'Coney Island legend. Crinkle-cut nostalgia that pairs perfectly with a hot dog.',
+    about:
+      "Nathan's Famous started as a Coney Island hot dog stand in 1916. Its crinkle-cut fries are thick and crisp on the ridges, and they're meant to be eaten next to a hot dog.",
   },
   {
     id: 23,
@@ -216,6 +260,8 @@ export const fries: Item[] = [
     kind: 'Classic',
     tags: ['Medium cut', 'Salted', 'Fancy Ketchup', 'Texas staple'],
     note: 'A Texas institution. Straight-cut and dependable, built for a squeeze of Fancy Ketchup.',
+    about:
+      "Whataburger started in Corpus Christi, Texas, in 1950. Its straight-cut fries are simple and salted, built to be dragged through Whataburger's Fancy Ketchup or Spicy Ketchup.",
   },
   {
     id: 24,
@@ -225,6 +271,8 @@ export const fries: Item[] = [
     kind: 'Shoestring',
     tags: ['Ultra thin', 'Fry seasoning', 'Crispy', 'Fry sauce'],
     note: 'Skinny shoestrings with a shake of house seasoning. Made for a cup of fry sauce.',
+    about:
+      "Freddy's Frozen Custard & Steakburgers serves very thin shoestring fries dusted with Freddy's Famous Fry Seasoning. Most people pair them with Freddy's Fry Sauce.",
   },
   {
     id: 25,
@@ -234,6 +282,8 @@ export const fries: Item[] = [
     kind: 'Seasoned',
     tags: ['Seasoned', 'Peppery', 'Crisp edges', 'Biscuit sidekick'],
     note: 'Southern seasoning on every fry. Holds its own next to the chicken and biscuits.',
+    about:
+      "Bojangles' seasoned fries carry the same peppery, Cajun-style seasoning as its chicken. They share the menu with buttermilk biscuits and Bo-Tato Rounds, the chain's tots.",
   },
   {
     id: 26,
@@ -243,6 +293,8 @@ export const fries: Item[] = [
     kind: 'Crinkle Cut',
     tags: ['Crinkle', 'Crispy', 'Sauce-ready', 'Chicken companion'],
     note: 'Crinkle cuts with plenty of ridges for Zax Sauce.',
+    about:
+      "Zaxby's started in Statesboro, Georgia, in 1990. Its crinkle fries come with most meals and have plenty of ridges for Zax Sauce, the chain's tangy, peppery house dip.",
   },
   {
     id: 27,
@@ -252,6 +304,8 @@ export const fries: Item[] = [
     kind: 'Shoestring',
     tags: ['Rosemary', 'Garlic', 'Olive oil', 'Thin + crispy'],
     note: 'Thin fries tossed with rosemary, garlic and olive oil. The fanciest fry in the drive-thru.',
+    about:
+      "Smashburger's Smash Fries are thin fries tossed with rosemary, olive oil and garlic. They're one of the few drive-thru fries with fresh herbs on them, and plain fries are on the menu too.",
   },
   {
     id: 28,
@@ -261,6 +315,8 @@ export const fries: Item[] = [
     kind: 'Crinkle Cut',
     tags: ['Crinkle', 'Soft middle', 'Cheese-sauce ready', 'Chicago classic'],
     note: 'Chicago crinkle cuts. Order them with a side of cheese sauce.',
+    about:
+      "Portillo's is the Chicago chain known for Italian beef and Chicago-style hot dogs. Its crinkle-cut fries are soft in the middle and usually ordered with a side of cheese sauce.",
   },
   {
     id: 29,
@@ -270,6 +326,8 @@ export const fries: Item[] = [
     kind: 'Seasoned Tots',
     tags: ['Seasoned rounds', 'Crispy outside', 'Nacho cheese-ready', 'Cult favorite'],
     note: 'Bite-size potato rounds in a zesty coating. Fans plan road trips around them.',
+    about:
+      "Taco John's, from Cheyenne, Wyoming, serves Potato Olés: bite-size potato rounds in a zesty coating. They come plain, with nacho cheese, or loaded with toppings.",
   },
   {
     id: 30,
@@ -279,6 +337,8 @@ export const fries: Item[] = [
     kind: 'Thin Cut',
     tags: ['Thin + crispy', 'Lightly salted', 'Chili cheese option', 'Root beer pairing'],
     note: 'Thin, crisp and lightly salted. Readers voted them third-best in the country in 2026.',
+    about:
+      'A&W is the root beer chain, and its fries are thin, crisp and lightly salted. Order them plain or as chili cheese fries, ideally with a root beer float.',
   },
   {
     id: 31,
@@ -288,6 +348,8 @@ export const fries: Item[] = [
     kind: 'Classic',
     tags: ['Stays crispy', 'Northwest potatoes', 'Chili cheese option', 'California chain'],
     note: 'Named Always Crispy for a reason. Readers voted them second-best in the country in 2026.',
+    about:
+      "Farmer Boys is a California burger chain that names its fries for what they're supposed to be: Always Crispy. They're made from Northwest potatoes and come plain or as chili cheese fries.",
   },
   {
     id: 32,
@@ -297,6 +359,8 @@ export const fries: Item[] = [
     kind: 'Battered',
     tags: ['Batter coated', 'Crispy shell', 'Texas favorite', 'Chicken side'],
     note: 'Battered Texas fries that cracked a 2026 national top 10 from a chicken-first menu.',
+    about:
+      "Golden Chick is a Texas fried chicken chain, and its fries come in a crisp batter. That shell keeps them crunchy longer than most, which matters when they're riding home in a box of chicken.",
   },
   {
     id: 33,
@@ -306,6 +370,8 @@ export const fries: Item[] = [
     kind: 'Natural Cut',
     tags: ['Skin-on', 'No batter', 'Lightly salted', 'Slider side'],
     note: 'Krystal ditched the batter in 2023 for skin-on fries that taste more like actual potato.',
+    about:
+      'Krystal is the Southern slider chain. In 2023 it dropped its battered fries for skin-on ones that taste more like plain potato, lightly salted to go with the small square burgers.',
   },
   {
     id: 34,
@@ -315,6 +381,8 @@ export const fries: Item[] = [
     kind: 'Crinkle Cut',
     tags: ['Crinkle cut', 'Crispy edges', 'Chicken side', 'Sauce-ready'],
     note: 'Crispy crinkle cuts built for dunking next to a box of fried chicken.',
+    about:
+      "Church's serves crispy crinkle-cut fries as a side to its fried chicken, next to honey-butter biscuits and the jalapeño that comes with many meals.",
   },
   {
     id: 35,
@@ -324,6 +392,8 @@ export const fries: Item[] = [
     kind: 'Waffle',
     tags: ['Waffle cut', 'Crispy', 'Seafood side', 'Since 2024'],
     note: 'The fish shack swapped straight fries for crispy waffle fries in 2024 and never looked back.',
+    about:
+      "Long John Silver's is the fish-and-chips chain, and in 2024 it replaced its straight-cut fries with waffle fries. They're made for tartar sauce, malt vinegar and the crunchy batter bits the chain calls crumblies.",
   },
   {
     id: 36,
@@ -333,6 +403,8 @@ export const fries: Item[] = [
     kind: 'Skinny or Fat',
     tags: ['Skinny shoestring', 'Fat steak cut', 'Pick a side', 'Chili cheese option'],
     note: 'Pick your side of the debate: thin Skinny Fries or thick, steak-cut Fat Fries.',
+    about:
+      'Fatburger, from Los Angeles, makes you pick a side: Skinny Fries, thin and crisp, or Fat Fries, a thick steak cut. Both come plain or as chili cheese fries.',
   },
   {
     id: 37,
@@ -342,6 +414,8 @@ export const fries: Item[] = [
     kind: 'Classic',
     tags: ['Straight cut', 'Lightly salted', 'Half-and-half sides', 'Sweet potato option'],
     note: 'Straight-cut fries you can go half-and-half with sweet potato fries or tempura green beans.',
+    about:
+      'The Habit Burger Grill started near Santa Barbara, California. Its straight-cut fries are lightly salted, and you can split an order half-and-half with sweet potato fries or tempura green beans.',
   },
   {
     id: 38,
@@ -351,6 +425,8 @@ export const fries: Item[] = [
     kind: 'Seasoned',
     tags: ['Seasoned', 'Crispy', 'Cheese fries option', 'Hot chicken side'],
     note: 'Crispy seasoned fries, plain or cheesy, for cooling down between Nashville hot tenders.',
+    about:
+      "Dave's Hot Chicken started as a Los Angeles parking-lot pop-up and grew into a national Nashville hot chicken chain. Its seasoned fries come plain or covered in cheese, and they're there to cool you down between tenders.",
   },
   {
     id: 39,
@@ -360,6 +436,8 @@ export const fries: Item[] = [
     kind: 'Fresh Cut',
     tags: ['Hand cut', 'Idaho potatoes', 'Made in-house', 'Shareable sizes'],
     note: 'Hand-cut in-house from Idaho potatoes, in personal, shareable or family sizes.',
+    about:
+      'MOOYAH is a Texas burger chain that cuts its fries in-house from Idaho potatoes. Orders come in personal, shareable and family sizes.',
   },
   {
     id: 40,
@@ -369,6 +447,8 @@ export const fries: Item[] = [
     kind: 'Fresh Cut',
     tags: ['Never frozen', 'Cut in-house', 'Made to order', 'Cry + Fry combo'],
     note: 'Cut in-house and never frozen. Get them solo or with onion rings as a Cry + Fry.',
+    about:
+      'BurgerFi cuts its fries in-house and never freezes them. Get them on their own, or paired with onion rings in the Cry + Fry.',
   },
   {
     id: 41,
@@ -378,6 +458,8 @@ export const fries: Item[] = [
     kind: 'Classic',
     tags: ['Seasoned', 'Crispy outside', 'Fluffy inside', 'Truffle option'],
     note: "Seasoned classic fries, or dressed up with truffle and parmesan if you're feeling fancy.",
+    about:
+      'Wahlburgers is the burger chain the Wahlberg brothers started in Hingham, Massachusetts. Its seasoned fries are crispy outside and fluffy inside, with a truffle-and-parmesan version for a dressed-up order.',
   },
   {
     id: 42,
@@ -387,5 +469,7 @@ export const fries: Item[] = [
     kind: 'Crinkle Cut',
     tags: ['Thick crinkle', 'House seasoning', 'Southern chain', 'Chili cheese option'],
     note: "Alabama's burger stand serves its fries thick, crinkled and hit with house seasoning.",
+    about:
+      "Jack's is an Alabama burger chain that dates to 1960. Its thick crinkle fries get a shake of house seasoning and also come as chili cheese fries.",
   },
 ]

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Faq from '@/components/Faq'
 import JsonLd from '@/components/JsonLd'
+import { boardFaq } from '@/lib/faq'
 import MenuBoard from '@/components/MenuBoard'
 import Ranker from '@/components/Ranker'
 import { itemPath, type Category } from '@/lib/categories'
@@ -24,11 +26,18 @@ export async function rankerMetadata(category: Category): Promise<Metadata> {
 }
 
 export default async function RankerPage({ category }: { category: Category }) {
-  const [{ items, totalVotes }, matchups] = await Promise.all([
+  const [{ items, ranked, totalVotes }, matchups] = await Promise.all([
     getStandings(category),
     getMatchups(category),
   ])
   const half = Math.ceil(items.length / 2)
+  const [first, second, third] = items
+  const updated = new Date().toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'America/Los_Angeles',
+  })
   const moves = await getMovement(category, items)
 
   return (
@@ -60,10 +69,23 @@ export default async function RankerPage({ category }: { category: Category }) {
             sub="Points go up with every win and down with every loss."
           />
         </div>
-        <p className="about">
-          <Link href="/how-it-works">How the rankings work</Link>
+      </section>
+
+      <section className="intro" aria-labelledby="intro-title">
+        <h2 id="intro-title" className="cond">
+          The best {category.plural}, by the numbers
+        </h2>
+        <p>
+          {formatCount(totalVotes)} head-to-head votes put{' '}
+          <Link href={itemPath(category, first)}>{first.fullName}</Link> at the top of the{' '}
+          {category.plural} rankings with {first.score} points, ahead of{' '}
+          {list([second.name, third.name])}. Every vote moves the board. Updated {updated}.
         </p>
       </section>
+      <Faq
+        title={`${category.navLabel} questions`}
+        entries={boardFaq(category, items, ranked, totalVotes)}
+      />
 
       <JsonLd
         data={{

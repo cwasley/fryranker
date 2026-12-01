@@ -11,6 +11,8 @@ export type Item = {
   color?: string
   tags: string[]
   note: string
+  /** A few sentences for the item's page: what it is and what sets it apart. Facts only. */
+  about?: string
   /**
    * Set for local spots: the city whose board they're on (a key from `lib/cities.ts`). Chains leave
    * it unset and appear on the national board.

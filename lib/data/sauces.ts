@@ -10,6 +10,8 @@ export const sauces: Item[] = [
     color: '#e3a33b',
     tags: ['Smoky', 'Sweet', 'Tangy', 'Iconic'],
     note: 'The gold standard. Honey mustard meets BBQ in perfect harmony.',
+    about:
+      "Chick-fil-A Sauce tastes like honey mustard and smoky barbecue with a creamy, ranch-like base. It's the chain's most-requested dip, and it's also sold bottled in grocery stores.",
   },
   {
     id: 1,
@@ -20,6 +22,8 @@ export const sauces: Item[] = [
     color: '#dcae7c',
     tags: ['Creamy', 'Peppery', 'Garlicky', 'Addictive'],
     note: 'Secret recipe magic. Simple ingredients, legendary result.',
+    about:
+      "Cane's Sauce is a creamy, peppery dip with a garlic kick. Raising Cane's keeps the recipe secret; copycat versions usually start with mayonnaise, ketchup, Worcestershire, garlic and plenty of black pepper.",
   },
   {
     id: 2,
@@ -30,6 +34,8 @@ export const sauces: Item[] = [
     color: '#ec7a2c',
     tags: ['Sweet', 'Fruity', 'Tangy', 'Nugget-ready'],
     note: 'Sweet and tangy pineapple vibes. Underrated gem.',
+    about:
+      "Chick-fil-A's Polynesian Sauce is a sweet-and-sour style dip, red-orange and fruity. It's the sweet option on the chain's sauce list and a favorite with nuggets.",
   },
   {
     id: 3,
@@ -40,6 +46,8 @@ export const sauces: Item[] = [
     color: '#e9bb25',
     tags: ['Sweet', 'Tangy', 'Classic', 'Versatile'],
     note: "The people's choice. Works with everything.",
+    about:
+      "McDonald's Honey Mustard is a sweet, mild mustard dip. It works on McNuggets, fries and chicken sandwiches alike.",
   },
   {
     id: 4,
@@ -50,6 +58,8 @@ export const sauces: Item[] = [
     color: '#e27a32',
     tags: ['Tangy', 'Sweet', 'Nostalgic', 'Nugget classic'],
     note: 'Peak childhood. The OG dipping sauce.',
+    about:
+      "McDonald's Sweet & Sour is the apricot-and-peach dip many people first had with Chicken McNuggets. It's sweet first and tangy second.",
   },
   {
     id: 5,
@@ -60,6 +70,8 @@ export const sauces: Item[] = [
     color: '#ece2c6',
     tags: ['Creamy', 'Herby', 'Cooling', 'Safe choice'],
     note: 'The reliable friend. Never flashy, always there.',
+    about:
+      "Ranch is on almost every fast food sauce list. It's buttermilk-creamy with herbs and garlic, and it cools down anything spicy.",
   },
   {
     id: 6,
@@ -70,6 +82,8 @@ export const sauces: Item[] = [
     color: '#6b2f1a',
     tags: ['Smoky', 'Sweet', 'Bold', 'Classic'],
     note: 'Straightforward smokiness. Does what it says.',
+    about:
+      "McDonald's Tangy BBQ is a sweet, smoky barbecue dip and the default pick for McNuggets.",
   },
   {
     id: 7,
@@ -80,6 +94,8 @@ export const sauces: Item[] = [
     color: '#f0804e',
     tags: ['Spicy', 'Creamy', 'Modern', 'Kick'],
     note: 'Creamy heat. The millennial upgrade.',
+    about:
+      'Sriracha mayo blends chili-garlic sriracha into creamy mayonnaise for a mild, lingering heat. Burger, chicken and sushi spots all have their own versions.',
   },
   {
     id: 8,
@@ -90,6 +106,8 @@ export const sauces: Item[] = [
     color: '#e2551f',
     tags: ['Spicy', 'Tangy', 'Vinegary', 'Wing sauce'],
     note: 'Vinegar-forward heat. Made for fried things.',
+    about:
+      "Buffalo sauce is cayenne pepper hot sauce mixed with butter: the sauce on Buffalo wings. It's vinegary and hot, and most wing and chicken chains make their own.",
   },
   {
     id: 9,
@@ -100,6 +118,8 @@ export const sauces: Item[] = [
     color: '#c8231a',
     tags: ['Classic', 'Sweet', 'Tomato', 'Universal'],
     note: "The baseline. Everyone's first sauce.",
+    about:
+      "Heinz has made ketchup since 1876, and it's the default fry dip almost everywhere. Sweet, tangy and tomato-heavy, it's the sauce everything else gets compared to.",
   },
   {
     id: 10,
@@ -110,6 +130,8 @@ export const sauces: Item[] = [
     color: '#e8b86f',
     tags: ['Tangy', 'Spicy', 'Creamy', 'Secret recipe'],
     note: 'Southeast legend. If you know, you know.',
+    about:
+      "Zax Sauce is Zaxby's house dip: creamy, tangy and peppery, served with chicken fingers and crinkle fries. The recipe is secret, but most copycats mix mayonnaise, ketchup, Worcestershire, garlic and black pepper.",
   },
   {
     id: 11,
@@ -120,6 +142,8 @@ export const sauces: Item[] = [
     color: '#f0c48d',
     tags: ['Smoky', 'Tangy', 'Premium', 'Burger-ready'],
     note: 'Mayo-mustard magic with a premium twist.',
+    about:
+      "Shake Shack's ShackSauce is the creamy, tangy sauce on the ShackBurger. It's mayo-based with mustard, ketchup and pickle notes, and you can order a cup of it for your fries.",
   },
   {
     id: 12,
@@ -130,6 +154,8 @@ export const sauces: Item[] = [
     color: '#c0301e',
     tags: ['Spicy', 'Vinegary', 'Late-night', 'Packet power'],
     note: "The hot one. Taco Bell's gift to spice lovers.",
+    about:
+      "Fire is Taco Bell's hot packet sauce: thin, vinegary and properly spicy. On Taco Bell's heat scale it sits between Hot and Diablo.",
   },
   {
     id: 13,
@@ -140,6 +166,8 @@ export const sauces: Item[] = [
     color: '#7d1a12',
     tags: ['Extra spicy', 'Smoky', 'Intense', 'Packet power'],
     note: "When Fire isn't enough. Proceed with caution.",
+    about:
+      "Diablo is Taco Bell's hottest packet sauce, made with aged chiles and chipotle for a smoky, lingering burn. It's a step up from Fire.",
   },
   {
     id: 14,
@@ -150,6 +178,8 @@ export const sauces: Item[] = [
     color: '#8a4a1e',
     tags: ['Sweet', 'Smoky', 'Sticky', 'Rich'],
     note: 'The sweeter BBQ cousin. Honey takes the lead.',
+    about:
+      'Honey Roasted BBQ is the sweeter, stickier take on barbecue sauce, with honey out front and lighter smoke.',
   },
   {
     id: 15,
@@ -160,5 +190,7 @@ export const sauces: Item[] = [
     color: '#d9452b',
     tags: ['Spicy', 'Asian-style', 'Garlicky', 'Sweet heat'],
     note: 'Sweet meets heat. Perfect for nuggets and spring rolls.',
+    about:
+      "Sweet chili sauce is a sticky, garlicky Thai-style dip that's sweet first and spicy second. A handful of chains serve it with nuggets and tenders.",
   },
 ]
