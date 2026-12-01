@@ -32,7 +32,7 @@ export const fries: Item[] = [
     tags: ['Waffle pockets', 'Crisp edges', 'Sauce sponge', 'Balanced salt'],
     note: 'Waffles = texture + maximum sauce capacity. Peak performance with dipping.',
     about:
-      "Chick-fil-A's waffle fries keep the potato skin on and are cooked in canola oil. The lattice cut gives every fry crisp edges and little pockets that hold sauce, which is why most orders come with a cup of Chick-fil-A Sauce or Polynesian.",
+      "Chick-fil-A's waffle fries keep the potato skin on and are cooked in canola oil. The lattice cut gives every fry crisp edges and little pockets that hold sauce, and Chick-fil-A Sauce and Polynesian are the chain's two most-ordered dips.",
   },
   {
     id: 3,
@@ -43,7 +43,7 @@ export const fries: Item[] = [
     tags: ['Crinkle ridges', 'Crispy shell', 'Soft middle', 'Sauce-ready'],
     note: 'Crinkle geometry brings crunch and grip. Feels engineered (in a good way).',
     about:
-      "Shake Shack's fries are crinkle-cut and made from Yukon Gold potatoes. The chain tried hand-cut fries in 2013 and brought the crinkle cut back in 2014 after regulars missed it. Order them plain, with cheese sauce, or with a cup of ShackSauce.",
+      "Shake Shack's fries are crinkle-cut. The chain tried hand-cut fries in 2013 and brought the crinkle cut back in 2014 after regulars missed it. Order them plain or as cheese fries topped with cheese sauce.",
   },
   {
     id: 4,
@@ -65,7 +65,7 @@ export const fries: Item[] = [
     tags: ['Curly chaos', 'Seasoned', 'Textural mix', 'Snackable'],
     note: 'Curly fries are a rollercoaster: crunchy bits, soft coils, constant surprises.',
     about:
-      "Arby's curly fries are spiral-cut potatoes in a seasoned coating with paprika, onion and garlic. The coils cook unevenly, so every order has crunchy tips, softer middles and seasoning in every bend.",
+      "Arby's curly fries are spiral-cut potatoes in a seasoned coating with onion and garlic. The coils cook unevenly, so every order has crunchy tips, softer middles and seasoning in every bend.",
   },
   {
     id: 6,
@@ -87,7 +87,7 @@ export const fries: Item[] = [
     tags: ['Seasoned dust', 'Crisp edges', 'Savory', 'Snack mode'],
     note: 'That seasoned dust is the point. Crisp edges + savory hit = addictive.',
     about:
-      "Wingstop cuts its fries in-house every day and tosses them in a sweet-and-salty seasoning. They're built to go with wings and ranch, and Voodoo Fries add cheese sauce and Cajun seasoning.",
+      "Wingstop's fries are cut fresh and tossed in a signature seasoning with a sweet-and-salty edge. They're built to go with wings and ranch, and Louisiana Voodoo Fries swap in Cajun seasoning and add cheese sauce and ranch.",
   },
   {
     id: 8,
@@ -115,10 +115,12 @@ export const fries: Item[] = [
     id: 10,
     slug: 'kfc',
     name: 'KFC',
-    fullName: 'KFC Seasoned Wedges',
-    kind: 'Seasoned Wedge',
-    tags: ['Wedge cut', 'Peppery', 'Hearty', 'Needs sauce'],
-    note: 'Wedges are built like side dishes. Best when dunked.',
+    fullName: 'KFC Secret Recipe Fries',
+    kind: 'Seasoned',
+    tags: ['Secret seasoning', 'Chicken side', 'Best-selling side', 'Since 2020'],
+    note: "KFC's standard fry since 2020, flavored with a secret seasoning blend.",
+    about:
+      "KFC's Secret Recipe Fries replaced its potato wedges nationwide in 2020, and KFC said in 2021 they had become its best-selling side. They're flavored with a blend of secret seasonings. Wedges came back for a limited time in 2025, but the fries stayed on the menu.",
   },
   {
     id: 11,
@@ -159,10 +161,10 @@ export const fries: Item[] = [
     name: 'Taco Bell',
     fullName: 'Taco Bell Nacho Fries',
     kind: 'Nacho Fries',
-    tags: ['Nacho spice', 'Warm cumin', 'Dip-required', 'Limited-time hype'],
+    tags: ['Nacho spice', 'Bold seasoning', 'Dip-required', 'Cheese sauce'],
     note: 'Seasoning-forward with a signature nacho vibe. Built for cheese sauce.',
     about:
-      'Taco Bell launched Nacho Fries in 2018: fries in a bold, cumin-heavy seasoning with a cup of nacho cheese sauce for dipping. They come and go as a limited-time item, and Nacho Fries BellGrande piles on beef, cheese, sour cream and pico de gallo.',
+      "Taco Bell launched Nacho Fries in 2018: fries in a bold Mexican seasoning with a cup of nacho cheese sauce for dipping. For years they came and went as a limited-time item, until Taco Bell said in 2026 that they're joining the menu for good.",
   },
   {
     id: 15,
@@ -173,7 +175,7 @@ export const fries: Item[] = [
     tags: ['Medium cut', 'Light crisp', 'Neutral salt', 'Reliable'],
     note: "A classic middle-of-the-road fry that can surprise you when it's fresh.",
     about:
-      "Jack in the Box serves two kinds of fries: medium-cut classics and seasoned curly fries. These are the classics, a middle-of-the-road fry that's at its best straight out of the fryer.",
+      "Jack in the Box serves two kinds of fries: lightly salted classics and seasoned curly fries. These are the classics, a middle-of-the-road fry that's at its best straight out of the fryer.",
   },
   {
     id: 16,
@@ -184,7 +186,7 @@ export const fries: Item[] = [
     tags: ['Crinkle', 'Crisp edges', 'Salt-forward', 'Hot-sauce friendly'],
     note: 'Crinkles with fast-food swagger. Hot sauce compatibility is elite.',
     about:
-      "Del Taco is one of the few taco chains with real fries on the menu. They're crinkle-cut and salty, and also come loaded as Chili Cheese Fries or Carne Asada Fries.",
+      "Del Taco keeps crinkle-cut fries on its taco menu. They're salty and golden, and also come loaded as Chili Cheddar Fries or Carne Asada Steak Fries.",
   },
   {
     id: 17,
@@ -206,7 +208,7 @@ export const fries: Item[] = [
     tags: ['Crinkle', 'Soft middle', 'Snackable', 'Slider companion'],
     note: 'Crinkles made for tiny burgers. Hits different at 1 a.m.',
     about:
-      'White Castle has made its small steamed sliders since 1921, and its crinkle-cut fries are their sidekick. Order them by the sack with the burgers, or swap in onion chips.',
+      'White Castle has made its small steamed sliders since 1921, and its crinkle-cut fries are their sidekick. Order them alongside a sack of sliders, or swap in onion chips.',
   },
   {
     id: 19,
@@ -217,7 +219,7 @@ export const fries: Item[] = [
     tags: ['Natural cut', 'Crispy', 'Salted', 'Thick'],
     note: 'Underrated natural-cut fries. Crispy outside, fluffy inside.',
     about:
-      "Carl's Jr. and Hardee's share an owner and a menu, natural-cut fries included. They're skin-on, crisp outside and fluffy inside, and easy to overlook next to the chains' big charbroiled burgers.",
+      "Carl's Jr. and Hardee's share an owner and much of a menu, natural-cut fries included. They're skin-on, crisp outside and fluffy inside, and easy to overlook next to the chains' big charbroiled burgers.",
   },
   {
     id: 20,
@@ -239,7 +241,7 @@ export const fries: Item[] = [
     tags: ['Classic cut', 'Salted', 'Basket style', 'Drive-in vibes'],
     note: 'Old-school basket fries. Best with a Blizzard chaser.',
     about:
-      "Dairy Queen's fries are a classic straight cut, served in baskets with burgers and chicken strips. They're the supporting act at a chain known for Blizzards and Dilly Bars.",
+      "Dairy Queen's fries are a classic straight cut, served with burgers and in the Chicken Strip Basket. They're the supporting act at a chain known for Blizzards and Dilly Bars.",
   },
   {
     id: 22,
@@ -259,9 +261,9 @@ export const fries: Item[] = [
     fullName: 'Whataburger Fries',
     kind: 'Classic',
     tags: ['Medium cut', 'Salted', 'Fancy Ketchup', 'Texas staple'],
-    note: 'A Texas institution. Straight-cut and dependable, built for a squeeze of Fancy Ketchup.',
+    note: 'A Texas institution. Simple and dependable, built for a squeeze of Fancy Ketchup.',
     about:
-      "Whataburger started in Corpus Christi, Texas, in 1950. Its straight-cut fries are simple and salted, built to be dragged through Whataburger's Fancy Ketchup or Spicy Ketchup.",
+      "Whataburger started in Corpus Christi, Texas, in 1950. Its fries are simple and salted, built to be dragged through Whataburger's Fancy Ketchup.",
   },
   {
     id: 24,
@@ -272,18 +274,18 @@ export const fries: Item[] = [
     tags: ['Ultra thin', 'Fry seasoning', 'Crispy', 'Fry sauce'],
     note: 'Skinny shoestrings with a shake of house seasoning. Made for a cup of fry sauce.',
     about:
-      "Freddy's Frozen Custard & Steakburgers serves very thin shoestring fries dusted with Freddy's Famous Fry Seasoning. Most people pair them with Freddy's Fry Sauce.",
+      "Freddy's Frozen Custard & Steakburgers serves thin shoestring fries dusted with Freddy's Famous Steakburger & Fry Seasoning, unless you ask for them plain. Freddy's Famous Fry Sauce was created as their dip.",
   },
   {
     id: 25,
     slug: 'bojangles',
     name: 'Bojangles',
-    fullName: 'Bojangles Seasoned Fries',
+    fullName: 'Bojangles Bo Fries',
     kind: 'Seasoned',
     tags: ['Seasoned', 'Peppery', 'Crisp edges', 'Biscuit sidekick'],
     note: 'Southern seasoning on every fry. Holds its own next to the chicken and biscuits.',
     about:
-      "Bojangles' seasoned fries carry the same peppery, Cajun-style seasoning as its chicken. They share the menu with buttermilk biscuits and Bo-Tato Rounds, the chain's tots.",
+      "Bojangles' Bo Fries are generously sprinkled with Bo's famous seasoning. They share the menu with made-from-scratch buttermilk biscuits and Bo-Tato Rounds, the chain's seasoned potato rounds.",
   },
   {
     id: 26,
@@ -300,12 +302,12 @@ export const fries: Item[] = [
     id: 27,
     slug: 'smashburger',
     name: 'Smashburger',
-    fullName: 'Smashburger Smash Fries',
+    fullName: 'Smashburger SmashFries',
     kind: 'Shoestring',
-    tags: ['Rosemary', 'Garlic', 'Olive oil', 'Thin + crispy'],
-    note: 'Thin fries tossed with rosemary, garlic and olive oil. The fanciest fry in the drive-thru.',
+    tags: ['Rosemary', 'Garlic', 'Olive oil', 'Crispy'],
+    note: 'Crispy fries tossed with rosemary, garlic and olive oil. The fanciest fry on the board.',
     about:
-      "Smashburger's Smash Fries are thin fries tossed with rosemary, olive oil and garlic. They're one of the few drive-thru fries with fresh herbs on them, and plain fries are on the menu too.",
+      "Smashburger's SmashFries are crispy fries tossed in rosemary, garlic and olive oil. Plain french fries are on the menu too.",
   },
   {
     id: 28,
@@ -316,7 +318,7 @@ export const fries: Item[] = [
     tags: ['Crinkle', 'Soft middle', 'Cheese-sauce ready', 'Chicago classic'],
     note: 'Chicago crinkle cuts. Order them with a side of cheese sauce.',
     about:
-      "Portillo's is the Chicago chain known for Italian beef and Chicago-style hot dogs. Its crinkle-cut fries are soft in the middle and usually ordered with a side of cheese sauce.",
+      "Portillo's is the Chicago chain known for Italian beef and Chicago-style hot dogs. Its crinkle-cut fries are soft in the middle, and the chain sells a side of cheddar cheese sauce for dipping them.",
   },
   {
     id: 29,
@@ -327,7 +329,7 @@ export const fries: Item[] = [
     tags: ['Seasoned rounds', 'Crispy outside', 'Nacho cheese-ready', 'Cult favorite'],
     note: 'Bite-size potato rounds in a zesty coating. Fans plan road trips around them.',
     about:
-      "Taco John's, from Cheyenne, Wyoming, serves Potato Olés: bite-size potato rounds in a zesty coating. They come plain, with nacho cheese, or loaded with toppings.",
+      "Taco John's, from Cheyenne, Wyoming, serves Potato Olés: bite-size potato rounds dusted with a secret spice blend. Get them plain, with a side of nacho cheese, or loaded as Super Potato Olés.",
   },
   {
     id: 30,
@@ -360,7 +362,7 @@ export const fries: Item[] = [
     tags: ['Batter coated', 'Crispy shell', 'Texas favorite', 'Chicken side'],
     note: 'Battered Texas fries that cracked a 2026 national top 10 from a chicken-first menu.',
     about:
-      "Golden Chick is a Texas fried chicken chain, and its fries come in a crisp batter. That shell keeps them crunchy longer than most, which matters when they're riding home in a box of chicken.",
+      "Golden Chick is a Texas fried chicken chain, and its fries come battered. The batter gives them a crunchy shell, which matters when they're riding home in a box of chicken.",
   },
   {
     id: 33,
@@ -382,7 +384,7 @@ export const fries: Item[] = [
     tags: ['Crinkle cut', 'Crispy edges', 'Chicken side', 'Sauce-ready'],
     note: 'Crispy crinkle cuts built for dunking next to a box of fried chicken.',
     about:
-      "Church's serves crispy crinkle-cut fries as a side to its fried chicken, next to honey-butter biscuits and the jalapeño that comes with many meals.",
+      "Church's serves crispy crinkle-cut fries as a side to its fried chicken, next to scratch-made honey-butter biscuits and the jalapeño peppers regulars order to squeeze over their chicken.",
   },
   {
     id: 35,
@@ -393,7 +395,7 @@ export const fries: Item[] = [
     tags: ['Waffle cut', 'Crispy', 'Seafood side', 'Since 2024'],
     note: 'The fish shack swapped straight fries for crispy waffle fries in 2024 and never looked back.',
     about:
-      "Long John Silver's is the fish-and-chips chain, and in 2024 it replaced its straight-cut fries with waffle fries. They're made for tartar sauce, malt vinegar and the crunchy batter bits the chain calls crumblies.",
+      "Long John Silver's is the seafood chain, and in 2024 it replaced its straight-cut fries with waffle fries. They're made for tartar sauce, malt vinegar and the crunchy batter bits the chain calls Crumblies.",
   },
   {
     id: 36,
@@ -404,7 +406,7 @@ export const fries: Item[] = [
     tags: ['Skinny shoestring', 'Fat steak cut', 'Pick a side', 'Chili cheese option'],
     note: 'Pick your side of the debate: thin Skinny Fries or thick, steak-cut Fat Fries.',
     about:
-      'Fatburger, from Los Angeles, makes you pick a side: Skinny Fries, thin and crisp, or Fat Fries, a thick steak cut. Both come plain or as chili cheese fries.',
+      'Fatburger, from Los Angeles, offers two cuts: Skinny Fries, thin and crisp, or Fat Fries, a thick steak cut. Either one can come as chili cheese fries.',
   },
   {
     id: 37,
@@ -467,9 +469,9 @@ export const fries: Item[] = [
     name: "Jack's",
     fullName: "Jack's Fries",
     kind: 'Crinkle Cut',
-    tags: ['Thick crinkle', 'House seasoning', 'Southern chain', 'Chili cheese option'],
+    tags: ['Thick crinkle', 'House seasoning', 'Southern chain', 'Crispy'],
     note: "Alabama's burger stand serves its fries thick, crinkled and hit with house seasoning.",
     about:
-      "Jack's is an Alabama burger chain that dates to 1960. Its thick crinkle fries get a shake of house seasoning and also come as chili cheese fries.",
+      "Jack's is an Alabama burger chain that dates to 1960. Its thick crinkle fries get a shake of Jack's special seasoning.",
   },
 ]

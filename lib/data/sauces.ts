@@ -9,9 +9,9 @@ export const sauces: Item[] = [
     kind: 'Chick-fil-A',
     color: '#e3a33b',
     tags: ['Smoky', 'Sweet', 'Tangy', 'Iconic'],
-    note: 'The gold standard. Honey mustard meets BBQ in perfect harmony.',
+    note: 'The gold standard. Mustard and a smoky tang in perfect harmony.',
     about:
-      "Chick-fil-A Sauce tastes like honey mustard and smoky barbecue with a creamy, ranch-like base. It's the chain's most-requested dip, and it's also sold bottled in grocery stores.",
+      "Chick-fil-A Sauce is the chain's classic dip, with notes of mustard and a smoky tang. It was Chick-fil-A's most-ordered sauce in 2024, and it's also sold bottled at grocery stores, Walmart and Target.",
   },
   {
     id: 1,
@@ -33,9 +33,9 @@ export const sauces: Item[] = [
     kind: 'Chick-fil-A',
     color: '#ec7a2c',
     tags: ['Sweet', 'Fruity', 'Tangy', 'Nugget-ready'],
-    note: 'Sweet and tangy pineapple vibes. Underrated gem.',
+    note: 'Sweet and tangy, and bright red-orange. Underrated gem.',
     about:
-      "Chick-fil-A's Polynesian Sauce is a sweet-and-sour style dip, red-orange and fruity. It's the sweet option on the chain's sauce list and a favorite with nuggets.",
+      "Chick-fil-A's Polynesian Sauce is a sweet-and-sour style dip, red-orange and tangy. Chick-fil-A calls it sweet and slightly tangy, and it was the chain's second most-ordered sauce in 2024.",
   },
   {
     id: 3,
@@ -52,14 +52,14 @@ export const sauces: Item[] = [
   {
     id: 4,
     slug: 'sweet-and-sour',
-    name: 'Sweet & Sour',
-    fullName: "McDonald's Sweet & Sour",
+    name: "Sweet 'N Sour",
+    fullName: "McDonald's Sweet 'N Sour",
     kind: "McDonald's",
     color: '#e27a32',
     tags: ['Tangy', 'Sweet', 'Nostalgic', 'Nugget classic'],
     note: 'Peak childhood. The OG dipping sauce.',
     about:
-      "McDonald's Sweet & Sour is the apricot-and-peach dip many people first had with Chicken McNuggets. It's sweet first and tangy second.",
+      "McDonald's Sweet 'N Sour is the apricot-and-peach dip made for Chicken McNuggets. It's sweet first and tangy second, with a slight lingering heat.",
   },
   {
     id: 5,
@@ -76,14 +76,14 @@ export const sauces: Item[] = [
   {
     id: 6,
     slug: 'bbq',
-    name: 'BBQ',
-    fullName: "McDonald's BBQ Sauce",
+    name: 'Tangy Barbeque',
+    fullName: "McDonald's Tangy Barbeque",
     kind: "McDonald's",
     color: '#6b2f1a',
     tags: ['Smoky', 'Sweet', 'Bold', 'Classic'],
     note: 'Straightforward smokiness. Does what it says.',
     about:
-      "McDonald's Tangy BBQ is a sweet, smoky barbecue dip and the default pick for McNuggets.",
+      "McDonald's Tangy Barbeque is a sweet, smoky barbecue dip for McNuggets. It's made on a tomato base with vinegar, spices and a hint of hickory smoke.",
   },
   {
     id: 7,
@@ -95,7 +95,7 @@ export const sauces: Item[] = [
     tags: ['Spicy', 'Creamy', 'Modern', 'Kick'],
     note: 'Creamy heat. The millennial upgrade.',
     about:
-      'Sriracha mayo blends chili-garlic sriracha into creamy mayonnaise for a mild, lingering heat. Burger, chicken and sushi spots all have their own versions.',
+      'Sriracha mayo blends sriracha, a hot sauce made from red chilies, garlic and vinegar, into creamy mayonnaise for a mild, lingering heat.',
   },
   {
     id: 8,
@@ -107,7 +107,7 @@ export const sauces: Item[] = [
     tags: ['Spicy', 'Tangy', 'Vinegary', 'Wing sauce'],
     note: 'Vinegar-forward heat. Made for fried things.',
     about:
-      "Buffalo sauce is cayenne pepper hot sauce mixed with butter: the sauce on Buffalo wings. It's vinegary and hot, and most wing and chicken chains make their own.",
+      "Buffalo sauce is cayenne pepper hot sauce mixed with butter: the sauce on Buffalo wings. It's vinegary and hot, and big chicken chains have their own, like McDonald's Spicy Buffalo and Chick-fil-A's Zesty Buffalo.",
   },
   {
     id: 9,
@@ -136,14 +136,14 @@ export const sauces: Item[] = [
   {
     id: 11,
     slug: 'signature-sauce',
-    name: 'Signature Sauce',
-    fullName: 'Shake Shack Signature Sauce',
+    name: 'ShackSauce',
+    fullName: 'Shake Shack ShackSauce',
     kind: 'Shake Shack',
     color: '#f0c48d',
     tags: ['Smoky', 'Tangy', 'Premium', 'Burger-ready'],
     note: 'Mayo-mustard magic with a premium twist.',
     about:
-      "Shake Shack's ShackSauce is the creamy, tangy sauce on the ShackBurger. It's mayo-based with mustard, ketchup and pickle notes, and you can order a cup of it for your fries.",
+      "Shake Shack's ShackSauce is the creamy, tangy sauce on the ShackBurger. The version in Shake Shack's cookbook is mayo-based with Dijon mustard, ketchup, pickle brine and a pinch of cayenne, and fans often ask for a side of it for their fries.",
   },
   {
     id: 12,
@@ -155,7 +155,7 @@ export const sauces: Item[] = [
     tags: ['Spicy', 'Vinegary', 'Late-night', 'Packet power'],
     note: "The hot one. Taco Bell's gift to spice lovers.",
     about:
-      "Fire is Taco Bell's hot packet sauce: thin, vinegary and properly spicy. On Taco Bell's heat scale it sits between Hot and Diablo.",
+      "Fire is Taco Bell's hot packet sauce: vinegary and properly spicy. On Taco Bell's heat scale it sits between Hot and Diablo.",
   },
   {
     id: 13,
@@ -167,19 +167,19 @@ export const sauces: Item[] = [
     tags: ['Extra spicy', 'Smoky', 'Intense', 'Packet power'],
     note: "When Fire isn't enough. Proceed with caution.",
     about:
-      "Diablo is Taco Bell's hottest packet sauce, made with aged chiles and chipotle for a smoky, lingering burn. It's a step up from Fire.",
+      "Diablo is Taco Bell's hottest packet sauce, a step up from Fire. It launched in 2015 with aji panca, chipotle and chili peppers for a smoky, lingering burn.",
   },
   {
     id: 14,
     slug: 'honey-roasted-bbq',
     name: 'Honey Roasted BBQ',
-    fullName: "McDonald's Honey Roasted BBQ",
-    kind: "McDonald's",
+    fullName: 'Chick-fil-A Honey Roasted BBQ',
+    kind: 'Chick-fil-A',
     color: '#8a4a1e',
     tags: ['Sweet', 'Smoky', 'Sticky', 'Rich'],
     note: 'The sweeter BBQ cousin. Honey takes the lead.',
     about:
-      'Honey Roasted BBQ is the sweeter, stickier take on barbecue sauce, with honey out front and lighter smoke.',
+      "Honey Roasted BBQ is Chick-fil-A's sweeter take on barbecue sauce, sold in packets alongside its regular Barbeque Sauce. Chick-fil-A calls it sweet and smoky and pairs it with grilled chicken.",
   },
   {
     id: 15,
@@ -191,6 +191,6 @@ export const sauces: Item[] = [
     tags: ['Spicy', 'Asian-style', 'Garlicky', 'Sweet heat'],
     note: 'Sweet meets heat. Perfect for nuggets and spring rolls.',
     about:
-      "Sweet chili sauce is a sticky, garlicky Thai-style dip that's sweet first and spicy second. A handful of chains serve it with nuggets and tenders.",
+      "Sweet chili sauce is a sticky, garlicky Thai-style dip that's sweet first and spicy second. Wendy's added its own Sweet Chili for nuggets and Tendys in 2025.",
   },
 ]
