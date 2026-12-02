@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto'
+import { revalidateTag } from 'next/cache'
 import { getCategory, type Category } from './categories'
+import { VOTES_TAG } from './data-cache'
 import { db } from './db'
 import { GLOBAL_K } from './elo'
 import { claim } from './allowance'
@@ -113,6 +115,10 @@ export async function recordVote(request: Request, categoryKey: string) {
     }
 
     const [, updated] = await sql.transaction(voteStatements(sql, category, winnerId, loserId))
+
+    // Pages read cached standings (lib/data-cache.ts). Mark them stale so the next visitor's page
+    // picks up this vote while the database is awake anyway.
+    revalidateTag(VOTES_TAG, 'max')
 
     if (Math.random() < 0.01) {
       await sql`DELETE FROM vote_events WHERE created_at < NOW() - INTERVAL '2 days'`
