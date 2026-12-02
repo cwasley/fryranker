@@ -24,6 +24,9 @@ export type Item = {
 
 export const isLocal = (item: Item) => item.city !== undefined
 
+/** The item minus its About text (only its own page shows it), for props sent to the browser. */
+export const withoutAbout = <T extends Item>(item: T): T => ({ ...item, about: undefined })
+
 /** Opens the spot in the visitor's maps app. No API key: it's a plain search link. */
 export const directionsUrl = (item: Item) =>
   item.place &&

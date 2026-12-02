@@ -2,14 +2,14 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { categories, categoryList } from '@/lib/categories'
+import { nav, navList } from '@/lib/nav'
 
 export default function SiteHeader() {
   const pathname = usePathname()
   const active =
-    categoryList.find(
+    navList.find(
       (c) => c.home !== '/' && (pathname.startsWith(c.base) || pathname.startsWith(`/top/${c.key}`))
-    ) ?? categories.fries
+    ) ?? nav.fries
   const onMine = pathname === '/me'
   const onShop = pathname === '/merch'
   const onPick = !onMine && pathname === active.home
@@ -35,7 +35,7 @@ export default function SiteHeader() {
         </nav>
       </div>
       <nav className="cats" aria-label="Rankings">
-        {categoryList.map((c) => (
+        {navList.map((c) => (
           <Link
             key={c.key}
             href={c.home}

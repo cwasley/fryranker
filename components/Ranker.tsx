@@ -215,7 +215,12 @@ export default function Ranker({
   const [round, setRound] = useState<{ n: number; picks: Pick[] }>({ n: 1, picks: [] })
   const [cast, setCast] = useState(0)
   const [rateLimited, setRateLimited] = useState(false)
+  /** The last pick didn't reach the server, so the shared rankings don't have it. */
+  const [unsaved, setUnsaved] = useState(false)
   const lastVote = useRef(-Infinity)
+  const duel = useRef<HTMLDivElement>(null)
+  /** Which choice had keyboard focus when the pair changed, so the new pair's gets it back. */
+  const refocus = useRef<number | null>(null)
 
   const byId = useMemo(() => new Map(standings.map((item) => [item.id, item])), [standings])
   const records = useMemo(() => {
@@ -252,9 +257,24 @@ export default function Ranker({
     )
 
   const next = (without = skip) => {
+    // A new pair replaces the choice buttons, which would drop keyboard focus to the page. Only
+    // keyboard focus comes back: a clicked button also takes focus in Chrome, and restoring that
+    // would turn the space shortcut ("Too close to call") into a vote for that side.
+    const choices = Array.from(duel.current?.querySelectorAll('button.choice') ?? [])
+    const focused = choices.findIndex(
+      (button) => button === document.activeElement && button.matches(':focus-visible')
+    )
+    refocus.current = focused === -1 ? null : focused
     setPicked(null)
     setPair(randomPair(initial, without, cityBoard))
   }
+
+  useEffect(() => {
+    if (refocus.current === null) return
+    const choices = duel.current?.querySelectorAll<HTMLButtonElement>('button.choice')
+    choices?.[refocus.current]?.focus()
+    refocus.current = null
+  }, [pair])
 
   const neverHad = (id: number) => {
     const { untried, been, asked } = spots.neverHad(id)
@@ -294,15 +314,22 @@ export default function Ranker({
       body: JSON.stringify({ winnerId: winner.id, loserId: loser.id }),
     })
       .then(async (res) => {
-        if (res.status === 429) setRateLimited(true)
-        if (!res.ok) return undo()
+        if (res.status === 429) {
+          setRateLimited(true)
+          return undo()
+        }
+        if (!res.ok) throw new Error(`Vote failed: ${res.status}`)
         const { updates } = await res.json()
+        setUnsaved(false)
         applyScores([
           { id: winner.id, score: updates.winner.newScore, battles: updates.winner.battles },
           { id: loser.id, score: updates.loser.newScore, battles: updates.loser.battles },
         ])
       })
-      .catch(undo)
+      .catch(() => {
+        setUnsaved(true)
+        undo()
+      })
 
     setTimeout(next, REVEAL_MS)
   }
@@ -379,7 +406,11 @@ export default function Ranker({
             Round {round.n} · pick {Math.min(round.picks.length + 1, ROUND)} of {ROUND}
           </small>
         </div>
-        <div className="dots" aria-label={`${round.picks.length} of ${ROUND} picks this round`}>
+        <div
+          className="dots"
+          role="img"
+          aria-label={`${round.picks.length} of ${ROUND} picks this round`}
+        >
           {Array.from({ length: ROUND }, (_, i) => {
             const p = round.picks[i]
             return <i key={i} className={p ? (isHotTake(p.split) ? 'hot' : 'agree') : ''} />
@@ -400,7 +431,7 @@ export default function Ranker({
         </span>
       </p>
 
-      <div className={`duel${picked ? ' revealed' : ''}`}>
+      <div ref={duel} className={`duel${picked ? ' revealed' : ''}`}>
         {([0, 1] as const).map((index) => {
           const item = current?.[index]
           if (!item) return <div key={index} className="choice placeholder" aria-hidden />
@@ -465,6 +496,12 @@ export default function Ranker({
           </>
         )}
       </div>
+
+      {unsaved && !rateLimited && (
+        <p className="rate-limit" role="status">
+          Your last pick didn&apos;t reach the rankings, but it still counts toward your own top 5.
+        </p>
+      )}
 
       {rateLimited && (
         <p className="rate-limit" role="status">

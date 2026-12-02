@@ -2,6 +2,7 @@ import { fries } from './data/fries'
 import { localFries } from './data/local/fries'
 import { sauces } from './data/sauces'
 import { cities, type City } from './cities'
+import { nav } from './nav'
 import type { Item } from './items'
 
 export type Insight = { label: string; value: string; hint: string }
@@ -105,11 +106,8 @@ const sauceInsights = (top: Item[]): Insight[] => {
 
 export const categories: Record<Category['key'], Category> = {
   fries: {
-    key: 'fries',
+    ...nav.fries,
     items: [...fries, ...localFries],
-    home: '/',
-    base: '/fries',
-    navLabel: 'Fries',
     one: 'fry',
     many: 'fries',
     plural: 'fast food fries',
@@ -121,11 +119,8 @@ export const categories: Record<Category['key'], Category> = {
     matchupTitle: (a, b) => `${a.name} vs ${b.name} Fries`,
   },
   sauces: {
-    key: 'sauces',
+    ...nav.sauces,
     items: sauces,
-    home: '/sauces',
-    base: '/sauces',
-    navLabel: 'Sauces',
     one: 'sauce',
     many: 'sauces',
     plural: 'fast food sauces',
