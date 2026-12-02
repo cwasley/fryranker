@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { findItem, getCategory } from '@/lib/categories'
+import { sameBoard } from '@/lib/items'
 import { OG_SIZE } from '@/lib/og'
 import { matchupCard } from '@/lib/og-cards'
 
@@ -17,6 +18,6 @@ export default async function Image({ params }: { params: Params }) {
   const category = getCategory(key)
   const a = category && findItem(category, slug)
   const b = category && findItem(category, other)
-  if (!category || !a || !b || a.id === b.id) notFound()
+  if (!category || !a || !b || a.id === b.id || !sameBoard(a, b)) notFound()
   return matchupCard(category, a, b)
 }

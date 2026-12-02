@@ -4,6 +4,8 @@ import { getCategory, type Category } from './categories'
 import { VOTES_TAG } from './data-cache'
 import { db } from './db'
 import { GLOBAL_K } from './elo'
+import { claim } from './allowance'
+import { sameBoard } from './items'
 
 /** Votes a minute from one visitor (IP plus browser). */
 const DEFAULT_LIMIT_PER_MINUTE = 30
@@ -27,21 +29,14 @@ export function clientKeys(request: Request, scope: string) {
   }
 }
 
-type Keys = ReturnType<typeof clientKeys>
-
-/** Everything one vote writes, in order. The third statement returns the two updated rows. */
+/** Everything one vote writes, in order. The second statement returns the two updated rows. */
 export function voteStatements(
   sql: ReturnType<typeof db>,
   category: Category,
-  keys: Keys,
   winnerId: number,
   loserId: number
 ) {
   return [
-    sql`
-      INSERT INTO vote_events (key, scope)
-      VALUES (${keys.visitor.key}, ${keys.visitor.scope}), (${keys.network.key}, ${keys.network.scope})
-    `,
     // Locking both rows first makes the read-modify-write below safe under concurrent votes.
     sql`
       SELECT id FROM items
@@ -79,17 +74,6 @@ export function voteStatements(
   ]
 }
 
-/** Votes logged in the last minute for this visitor and for their whole IP address. */
-export function recentVotes(sql: ReturnType<typeof db>, keys: Keys) {
-  return sql`
-    SELECT
-      COUNT(*) FILTER (WHERE key = ${keys.visitor.key} AND scope = ${keys.visitor.scope})::int AS visitor,
-      COUNT(*) FILTER (WHERE key = ${keys.network.key} AND scope = ${keys.network.scope})::int AS network
-    FROM vote_events
-    WHERE key IN (${keys.visitor.key}, ${keys.network.key}) AND created_at > NOW() - INTERVAL '1 minute'
-  `
-}
-
 const json = (body: unknown, status = 200, headers: HeadersInit = {}) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } })
 
@@ -104,6 +88,10 @@ export async function recordVote(request: Request, categoryKey: string) {
   if (!ids.has(winnerId) || !ids.has(loserId) || winnerId === loserId) {
     return json({ error: 'Invalid winner or loser ID' }, 400)
   }
+  // Local spots only meet chains and spots from their own city (the ranker never offers more).
+  if (!sameBoard(...category.items.filter((item) => item.id === winnerId || item.id === loserId))) {
+    return json({ error: 'Those two are on different city boards' }, 400)
+  }
 
   const sql = db()
   const keys = clientKeys(request, category.key)
@@ -111,14 +99,22 @@ export async function recordVote(request: Request, categoryKey: string) {
   const ipLimit = Number(process.env.RATE_LIMIT_PER_IP_PER_MINUTE || DEFAULT_IP_LIMIT_PER_MINUTE)
 
   try {
-    const [recent] = (await recentVotes(sql, keys)) as { visitor: number; network: number }[]
-    if (recent.visitor >= limit || recent.network >= ipLimit) {
+    // Counts the vote against both limits in one locked step, so a burst sent in parallel can't
+    // all pass the check before any of it is counted.
+    const allowed = await claim(
+      sql,
+      keys.network.key,
+      [
+        { ...keys.visitor, limit },
+        { ...keys.network, limit: ipLimit },
+      ],
+      '1 minute'
+    )
+    if (!allowed) {
       return json({ error: 'Rate limited. Please slow down.' }, 429, { 'Retry-After': '60' })
     }
 
-    const [, , updated] = await sql.transaction(
-      voteStatements(sql, category, keys, winnerId, loserId)
-    )
+    const [, updated] = await sql.transaction(voteStatements(sql, category, winnerId, loserId))
 
     // Pages read cached standings (lib/data-cache.ts). Mark them stale so the next visitor's page
     // picks up this vote while the database is awake anyway.

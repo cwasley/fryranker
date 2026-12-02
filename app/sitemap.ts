@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { categoryList, citiesFor, cityPath, itemPath, matchupPath } from '@/lib/categories'
+import { sameBoard } from '@/lib/items'
 import { absoluteUrl } from '@/lib/site'
 import { getMatchups, INDEXABLE_MATCHUP_VOTES } from '@/lib/standings'
 
@@ -30,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (pair.a_wins + pair.b_wins < INDEXABLE_MATCHUP_VOTES) continue
       const a = category.items.find((item) => item.id === pair.a)
       const b = category.items.find((item) => item.id === pair.b)
-      if (a && b) {
+      if (a && b && sameBoard(a, b)) {
         entries.push({
           url: absoluteUrl(matchupPath(category, a, b)),
           changeFrequency: 'weekly',
