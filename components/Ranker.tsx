@@ -257,9 +257,13 @@ export default function Ranker({
     )
 
   const next = (without = skip) => {
-    // A new pair replaces the choice buttons, which would drop keyboard focus to the page.
+    // A new pair replaces the choice buttons, which would drop keyboard focus to the page. Only
+    // keyboard focus comes back: a clicked button also takes focus in Chrome, and restoring that
+    // would turn the space shortcut ("Too close to call") into a vote for that side.
     const choices = Array.from(duel.current?.querySelectorAll('button.choice') ?? [])
-    const focused = choices.findIndex((button) => button === document.activeElement)
+    const focused = choices.findIndex(
+      (button) => button === document.activeElement && button.matches(':focus-visible')
+    )
     refocus.current = focused === -1 ? null : focused
     setPicked(null)
     setPair(randomPair(initial, without, cityBoard))
