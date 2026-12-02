@@ -1,3 +1,5 @@
+import { revalidateTag } from 'next/cache'
+import { MERCH_TAG } from '@/lib/data-cache'
 import { db } from '@/lib/db'
 import { allow } from '@/lib/limits'
 import { getDesign } from '@/lib/merch'
@@ -22,5 +24,6 @@ export async function POST(request: Request) {
     ON CONFLICT (design) DO UPDATE SET count = merch_interest.count + 1
     RETURNING count
   `) as { count: number }[]
+  revalidateTag(MERCH_TAG, 'max')
   return json({ count: row.count })
 }

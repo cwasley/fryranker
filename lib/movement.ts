@@ -1,31 +1,45 @@
+import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 import type { Category } from './categories'
+import { DATA_REVALIDATE, VOTES_TAG } from './data-cache'
 import { db } from './db'
 import type { Ranked } from './standings'
 
 /** How far back "this week" looks. */
 export const WINDOW_DAYS = 7
 
-/** Net points each item gained in the window, or null until the vote log covers a full window. */
+/**
+ * Net points each item gained in the window as `[id, change]` pairs, or null until the vote log
+ * covers a full window. Shared by every page (see `lib/data-cache.ts`).
+ */
+const readWeekChanges = unstable_cache(
+  async (key: Category['key']) => {
+    const sql = db()
+    const [{ since }] = (await sql`
+      SELECT MIN(created_at) <= NOW() - ${`${WINDOW_DAYS} days`}::interval AS since
+      FROM votes WHERE category = ${key} AND delta IS NOT NULL
+    `) as { since: boolean | null }[]
+    if (!since) return null
+    const rows = (await sql`
+      SELECT id, SUM(change)::int AS change FROM (
+        SELECT winner AS id, delta AS change FROM votes
+        WHERE category = ${key} AND delta IS NOT NULL
+          AND created_at > NOW() - ${`${WINDOW_DAYS} days`}::interval
+        UNION ALL
+        SELECT loser AS id, -delta AS change FROM votes
+        WHERE category = ${key} AND delta IS NOT NULL
+          AND created_at > NOW() - ${`${WINDOW_DAYS} days`}::interval
+      ) moves GROUP BY id
+    `) as { id: number; change: number }[]
+    return rows.map((row): [number, number] => [row.id, row.change])
+  },
+  ['week-changes', String(WINDOW_DAYS)],
+  { revalidate: DATA_REVALIDATE, tags: [VOTES_TAG] }
+)
+
 const getWeekChanges = cache(async (category: Category) => {
-  const sql = db()
-  const [{ since }] = (await sql`
-    SELECT MIN(created_at) <= NOW() - ${`${WINDOW_DAYS} days`}::interval AS since
-    FROM votes WHERE category = ${category.key} AND delta IS NOT NULL
-  `) as { since: boolean | null }[]
-  if (!since) return null
-  const rows = (await sql`
-    SELECT id, SUM(change)::int AS change FROM (
-      SELECT winner AS id, delta AS change FROM votes
-      WHERE category = ${category.key} AND delta IS NOT NULL
-        AND created_at > NOW() - ${`${WINDOW_DAYS} days`}::interval
-      UNION ALL
-      SELECT loser AS id, -delta AS change FROM votes
-      WHERE category = ${category.key} AND delta IS NOT NULL
-        AND created_at > NOW() - ${`${WINDOW_DAYS} days`}::interval
-    ) moves GROUP BY id
-  `) as { id: number; change: number }[]
-  return new Map(rows.map((row) => [row.id, row.change]))
+  const pairs = await readWeekChanges(category.key)
+  return pairs && new Map(pairs)
 })
 
 /**
