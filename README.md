@@ -36,6 +36,7 @@ Outside production the app reads only `TEST_DATABASE_URL` and fails if it's miss
 | `yarn format`        | Prettier                                                                                |
 | `yarn db:setup`      | Creates any missing tables and adds rows for new items in the test database. Idempotent |
 | `yarn db:setup:prod` | The same against the production database                                                |
+| `yarn live-check`    | Checks the live site (see Monitoring). `--quick` skips the database                     |
 
 Every Vercel build runs `scripts/setup-db.ts` first. It picks the database by `VERCEL_ENV`, like the app, so preview builds set up the test database and production builds set up production. Adding an item is just a data entry: the next deploy adds its row.
 
@@ -57,8 +58,19 @@ Every Vercel build runs `scripts/setup-db.ts` first. It picks the database by `V
 - **Local spots** live in `lib/data/local/` with a `city` (from `lib/cities.ts`) and a `place`. The national board stays chains only; `/fries/in/<city>` ranks the chains plus that city's spots on the same points scale, and every matchup there includes a local. "Never had X" skips a pair without voting and is remembered on the device. The home page links visitors to their city board when Vercel's IP location puts them inside its radius (`/api/where`; nothing is stored).
 - **Suggested spots**: the city board's "Suggest a spot" form posts to `/api/suggest` (5 an hour per IP, with a honeypot field for bots) and lands in `spot_suggestions` as pending. Nothing is published automatically: `yarn spots:prod` lists what's waiting, grouped by name with counts, and a spot goes live once it's added to `lib/data/local/` (then `yarn spots:prod --added <ids>`). With `FOURSQUARE_API_KEY` set (a Foursquare Places service key), the form searches real restaurants through `/api/places` instead of free text.
 - **Review page**: `/admin/spots` (not linked, kept out of search) lists suggested spots to approve or reject, plus merch interest. It needs an `ADMIN_PASSWORD` environment variable in Vercel (Preview and Production); until then it says it isn't set up. Approved spots are copied as a list and added to `lib/data/local/` by hand, then marked added (`yarn spots:prod --added <ids>`).
-- **Environment variables**: `DATABASE_URL` (production), `TEST_DATABASE_URL` (previews and local), and optional `ADMIN_PASSWORD` (review page), `FOURSQUARE_API_KEY` (place search in the suggest form), `RATE_LIMIT_SALT`. Secrets live in Vercel and `.env.local` only, never in the repo.
+- **Environment variables**: `DATABASE_URL` (production), `TEST_DATABASE_URL` (previews and local), and optional `ADMIN_PASSWORD` (review page), `FOURSQUARE_API_KEY` (place search in the suggest form), `RATE_LIMIT_SALT`, `HEALTH_CHECK_TOKEN` (the live check's key to `/api/health`). Secrets live in Vercel and `.env.local` only, never in the repo.
 - **Taste profiles** stay in the visitor's `localStorage` and never reach the server.
 - **Link previews** are generated per page (`opengraph-image.tsx`) from `lib/og.tsx`.
+
+## Monitoring
+
+`.github/workflows/live-check.yml` runs `scripts/live-check.mts` on GitHub Actions. No other service is involved.
+
+- **Hourly (quick)**: the home page, sauces board, a fry page, a sauce page, a matchup, the LA board and a share page load with their content; the preview image each one advertises is a real image; the sitemap loads. Pages come from cache, so this barely touches the database.
+- **Every 3 hours (full)**: also `GET /api/health`, which fails if Neon doesn't answer and reports the busiest hour of votes in the last 4. More than 300 votes in an hour fails as likely spam (real traffic peaked at 40 in Nov 2026). The endpoint wakes Neon, which is why it runs less often, and it answers only `Authorization: Bearer $HEALTH_CHECK_TOKEN`; anyone else gets a 404 before any query. Keep it that way, or calling it in a loop would spend the month's compute.
+- **Alerts**: a failure opens a GitHub issue assigned to the repo owner (label `uptime` or `live-check`), so GitHub emails it. A failing hourly check doesn't comment again, so an outage sends one email; the next passing check of the same kind closes the issue.
+- `HEALTH_CHECK_TOKEN` must match in Vercel (Production and Preview) and in the repo's Actions secrets.
+- To check a preview: run the workflow by hand with `site` set (for example `https://preview.fryranker.com`); it reports in the run summary and opens no issue. Locally: `SITE_URL=… HEALTH_CHECK_TOKEN=… yarn live-check`.
+- GitHub starts scheduled runs late, sometimes by hours, and turns schedules off after 60 days without a commit to the repo.
 - **SEO**: `sitemap.ts` and `robots.ts` build from the data. Every page sets a canonical URL on `fryranker.com`, and the pages carry JSON-LD (WebSite, ItemList, BreadcrumbList).
 - **Design**: the "Drive-Thru" system in `app/globals.css`, with drawn glyphs from `lib/glyphs.ts` instead of emoji. Follows the system light or dark setting. Archivo is OFL-licensed; the static TTFs the preview cards need are in `assets/fonts/` with the license.

@@ -25,6 +25,8 @@
 ## Rendering
 
 - Pages use ISR (`export const revalidate`), not Cache Components, so a crawler's first visit to an uncached URL gets full HTML instead of a loading fallback.
+- Pages read the database only through the data cache (`unstable_cache` with the tags in `lib/data-cache.ts`). A page query that skips it lets crawlers keep Neon awake until the month's compute runs out, which took the site down on Nov 30, 2026. Writes mark the tag stale with `revalidateTag`.
+- `/api/health` wakes Neon on every call, so it answers only `HEALTH_CHECK_TOKEN` and the live check calls it every 3 hours, not hourly. Keep the hourly check off the database. See Monitoring in the README.
 - Server Components by default. `'use client'` only on `Ranker`, `ShareButton`, `SiteHeader`, `SuggestSpot`, `FryMap`, `MyFries`, `MerchGrid` and `AdminSpots` (and `DailyMatchup`, parked: not on any page).
 - The first matchup is picked after hydration: the ranker's HTML is cached and shared, so it can't contain a random pair.
 - No `runtime = 'edge'` (it's deprecated). OG cards and icons read the static Archivo TTFs in `assets/fonts/` from disk. Satori can't use the variable woff2 from `next/font`, and never fetch assets from the site itself: it sits behind the Vercel firewall.

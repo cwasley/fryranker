@@ -1,0 +1,79 @@
+name: Live check
+
+# Hourly: pages and preview images. Every 3 hours: also the database and the vote rate
+# (/api/health wakes Neon, so it runs less often). GitHub often starts scheduled runs late.
+# A failure opens an issue assigned to the repo owner, so GitHub emails it, and the next passing
+# check of the same kind closes it.
+on:
+  schedule:
+    - cron: '17 * * * *' # every hour
+    - cron: '47 */3 * * *' # every 3 hours
+  workflow_dispatch:
+    inputs:
+      quick:
+        description: 'Quick check only (no database)'
+        type: boolean
+        default: false
+      site:
+        description: 'Site to check instead of production (no issue is opened)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  issues: write
+
+# Both schedules can start together at the top of an hour; each kind runs one at a time.
+concurrency:
+  group: live-check-${{ github.event.schedule == '17 * * * *' || inputs.quick == true }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      QUICK: ${{ github.event.schedule == '17 * * * *' || inputs.quick == true }}
+      SITE_URL: ${{ inputs.site || 'https://fryranker.com' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - id: check
+        env:
+          HEALTH_CHECK_TOKEN: ${{ secrets.HEALTH_CHECK_TOKEN }}
+        run: |
+          set +e
+          node scripts/live-check.mts --report report.md $([ "$QUICK" = true ] && echo --quick)
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.check.outputs.code }}
+          OWNER: ${{ github.repository_owner }}
+          TESTING: ${{ inputs.site != '' && inputs.site != null }}
+        run: |
+          if [ "$TESTING" = true ]; then
+            [ "$CODE" = 0 ] || exit 1
+            exit 0
+          fi
+          if [ "$QUICK" = true ]; then
+            label=uptime; title='fryranker.com pages or preview images are failing'
+          else
+            label=live-check; title='Live check failing (database, vote rate or pages)'
+          fi
+          gh label create "$label" --color D93F0B --description "Failed the $label check" 2>/dev/null || true
+          number=$(gh issue list --label "$label" --state open --json number --jq '.[0].number')
+          if [ "$CODE" != 0 ]; then
+            if [ -n "$number" ]; then
+              # Hourly failures don't comment, or an outage would email every hour.
+              [ "$QUICK" = true ] || gh issue comment "$number" --body-file report.md
+            else
+              gh issue create --title "$title" --label "$label" --assignee "$OWNER" --body-file report.md
+            fi
+            exit 1
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "Passing again: $(head -n 1 report.md | sed 's/^# //')"
+          fi

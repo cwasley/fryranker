@@ -12,6 +12,7 @@
     "format:check": "prettier --check .",
     "db:setup": "tsx --env-file=.env.local scripts/setup-db.ts",
     "db:setup:prod": "tsx --env-file=.env.local scripts/setup-db.ts --prod",
+    "live-check": "node scripts/live-check.mts",
     "spots": "tsx --env-file=.env.local scripts/spots.ts",
     "spots:prod": "tsx --env-file=.env.local scripts/spots.ts --prod",
     "merch": "tsx --env-file=.env.local scripts/merch.ts",
