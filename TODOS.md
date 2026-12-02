@@ -56,7 +56,7 @@ Re-check these numbers in January, and again before deciding on Fry Madness.
 
 ## Done
 
-- **Live check and alerts** (Dec 2026, on `preview`): GitHub Actions checks the key pages and their preview images hourly, and the database and vote rate every 3 hours (`/api/health`, behind `HEALTH_CHECK_TOKEN`). A failure opens an issue assigned to Collin, so GitHub emails him. See Monitoring in the README. No new vendor.
+- **Live check and alerts** (Dec 2026, in production since Dec 2): GitHub Actions checks the key pages and their preview images hourly, and the database and vote rate every 3 hours (`/api/health`, behind `HEALTH_CHECK_TOKEN`). A failure opens an issue assigned to Collin, so GitHub emails him. See Monitoring in the README. No new vendor.
 - **Vote data cache** (Dec 2026, in production since Dec 1): pages share one cached read of scores, records, movement and merch counts, which a vote marks stale. The fix for the Nov 30 outage.
 - **Atomic rate limits and cross-city links** (Dec 2026, in production since Dec 1): every limit checks and counts in one locked step, and a matchup between two cities' spots is a 404 instead of a crash.
 - **Lighter pages, failed-vote note, kept focus** (Dec 2026, in production since Dec 1): the header no longer ships every item's data, a vote that didn't save says so, and keyboard focus stays on the same side for the next pair (Tab only, so a click then Space still skips).
