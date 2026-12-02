@@ -1,3 +1,4 @@
+import { claim } from './allowance'
 import { clientKeys } from './vote'
 import type { db } from './db'
 
@@ -13,12 +14,5 @@ export async function allow(
   window: '1 minute' | '1 hour' | '1 day'
 ) {
   const { network } = clientKeys(request, scope)
-  const [{ count }] = (await sql`
-    SELECT COUNT(*)::int AS count FROM vote_events
-    WHERE key = ${network.key} AND scope = ${network.scope}
-      AND created_at > NOW() - ${window}::interval
-  `) as { count: number }[]
-  if (count >= limit) return false
-  await sql`INSERT INTO vote_events (key, scope) VALUES (${network.key}, ${network.scope})`
-  return true
+  return claim(sql, network.key, [{ ...network, limit }], window)
 }
