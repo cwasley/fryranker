@@ -26,7 +26,7 @@ Re-check these numbers in January, and again before deciding on Fry Madness.
 | --- | --------------------------------- | ---------- | ----: | -----: | ----: | -----: | ---: |
 | 1   | Search copy: measure, then extend | Growth     |    60 |      1 |   50% |    0.5 |   60 |
 | 2   | Watch BotID on votes              | Ops        |   100 |   0.25 |   20% |    0.1 |   50 |
-| 3   | Burgers category                  | Content    |    40 |      2 |   60% |    1.5 |   32 |
+| 3   | Next category: nuggets            | Content    |    40 |      2 |   60% |    1.5 |   32 |
 | 4   | Fry Madness bracket               | Growth     |    70 |      2 |   40% |      2 |   28 |
 | 5   | Daily matchup, curated            | Engagement |    60 |      2 |   30% |    1.5 |   24 |
 | 6   | Compare with a friend             | Sharing    |    20 |      3 |   50% |      2 |   15 |
@@ -40,7 +40,7 @@ Re-check these numbers in January, and again before deciding on Fry Madness.
 
 1. **Search copy: measure, then extend.** The first pass is done (see Done). Around Dec 22, compare Search Console positions for the pages listed above and for the seven chain pages Google had found but not crawled (Burger King, Wendy's, Popeyes, Sonic, Del Taco, Nathan's Famous, Taco John's) plus Zaxby's, which it crawled and left out. If positions move, extend the same treatment to matchup pages and the LA spots.
 2. **Watch BotID on votes.** BotID now checks every vote (see Done). In the first week after it reaches production, open Firewall in the Vercel dashboard, filter traffic to BotID, and confirm real votes pass: the vote count in the database should keep its usual pace, and refused requests should look like scripts, not phones. If real people are refused, revert the BotID commit rather than loosening the rate limits.
-3. **Burgers category.** `items` is already keyed by category: add `lib/data/burgers.ts`, a glyph set and a nav tab. Since search is the channel, each new category is a new set of pages to rank. After burgers: nuggets, chicken sandwiches, shakes.
+3. **Next category: nuggets.** Burgers launched in Dec 2026 (see Done), and categories are generic now: add `lib/data/nuggets.ts`, a glyph per style, an `insights` function and an entry in `live` (`lib/categories.ts`) set to preview-only until it's tested. Since search is the channel, each new category is a new set of pages to rank. After nuggets: chicken sandwiches, shakes.
 4. **Fry Madness bracket.** A March bracket event with rounds that open each day. A seasonal traffic spike, and a natural first thing to sponsor (see Money). It only works with people to tell, so decide in January from the traffic then, and build in February if it's on.
 5. **Daily matchup, curated.** Built, then parked (Nov 2026): a random chain pair a day crowded the ranker and gave little reason to return without reminders. The code stays (`components/DailyMatchup.tsx`, `lib/daily.ts`, `lib/daily-tallies.ts`) but no page uses it. Bring it back as a curated debate (hand-picked rivalries like In-N-Out vs Five Guys, "best 2 a.m. fry"), with a shareable result image and reminders once there's an email list or accounts.
 6. **Compare with a friend.** A link that shows how often two people agree ("You and Max agree 64%"). The highest-impact sharing idea, but it needs a way to carry someone's picks in a link without accounts.
@@ -52,6 +52,7 @@ Re-check these numbers in January, and again before deciding on Fry Madness.
 
 ## Done
 
+- **Burgers** (Dec 2026): 19 chain burgers with a glyph per build, their own board, item, matchup and share pages, and full parity with fries and sauces on My Fries. Tested on preview, then launched on Dec 3.
 - **The last missing chains** (Dec 2026): 8 more fries, 51 chains now: Cook Out, Captain D's, Wienerschnitzel, Slim Chickens, Hwy 55, Burgerville, Runza and Jollibee, each checked against the chain's own menu on Dec 3, 2026. Left out: Red Robin and Buffalo Wild Wings, which are sit-down restaurants, not fast food. Captain D's, Wienerschnitzel, Slim Chickens, Hwy 55 and Cook Out don't name their cut, so they're `Classic`; switch the `kind` if one turns out to be crinkle or shoestring.
 - **Strike-through on wrapped names** (Dec 2026): a picked-against name gets one ketchup line per line of text, so "Checkers/Rally's" and three-line burger names are crossed out in full.
 - **BotID on votes** (Dec 2026): every vote route runs Vercel BotID's free basic check inside `recordVote`, on top of the per-visitor and per-IP limits, which a script spread across many IP addresses could get around. Only the vote paths are protected; pages, previews and crawlers are untouched.

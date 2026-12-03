@@ -173,14 +173,12 @@ export const categories: Record<Category['key'], Category> = {
 }
 
 /**
- * Burgers are on for local dev and preview.fryranker.com, and off in production until this
- * becomes `true`. While it's off there, every burger page, matchup, share link, preview image,
- * vote, sitemap entry and the nav tab 404s or disappears. Server-only: the browser has no
- * `VERCEL_ENV`, so client components get the live categories from server props.
+ * Which categories the site shows. To test a new one on preview first, set it to
+ * `process.env.VERCEL_ENV !== 'production'`: in production every page, matchup, share link,
+ * preview image, vote, sitemap entry and the nav tab then 404s or disappears. Server-only: the
+ * browser has no `VERCEL_ENV`, so client components get the live categories from server props.
  */
-export const BURGERS_LIVE = process.env.VERCEL_ENV !== 'production'
-
-const live: Record<Category['key'], boolean> = { fries: true, sauces: true, burgers: BURGERS_LIVE }
+const live: Record<Category['key'], boolean> = { fries: true, sauces: true, burgers: true }
 
 /** Every category, live or not. Only database setup uses this, so rows exist before launch. */
 export const allCategories = Object.values(categories)

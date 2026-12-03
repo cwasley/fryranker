@@ -30,8 +30,8 @@ const PAGES: { path: string; text: string }[] = [
 ]
 
 /**
- * Checked like `PAGES` once the site's header links to `/burgers` (preview now, production after
- * `BURGERS_LIVE`). Until then `/burgers` must 404, so a hidden board can't leak unnoticed.
+ * Checked like `PAGES` whenever the site's header links to `/burgers`. If burgers are hidden
+ * (see `live` in lib/categories.ts), `/burgers` must 404, so a hidden board can't leak unnoticed.
  */
 const BURGER_PAGES: typeof PAGES = [
   { path: '/burgers', text: 'Best Fast Food Burgers' },
