@@ -1351,6 +1351,16 @@ nav.tabs a[aria-current] {
   margin: 0 0 14px;
 }
 
+.prose .updated {
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.prose a {
+  text-decoration-color: var(--red);
+}
+
 /* Footer */
 footer.foot .liner {
   height: 10px;
@@ -1364,10 +1374,17 @@ footer.foot p {
   flex-wrap: wrap;
   margin: 0 auto;
   padding-top: 16px;
-  padding-bottom: calc(20px + env(safe-area-inset-bottom));
   font-weight: 700;
   font-size: 13px;
   color: var(--soft);
+}
+
+footer.foot p.fine {
+  display: block;
+  padding-top: 10px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  font-weight: 500;
+  font-size: 12px;
 }
 
 footer.foot b {
