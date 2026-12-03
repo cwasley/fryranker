@@ -25,7 +25,7 @@ Re-check these numbers in January, and again before deciding on Fry Madness.
 | #   | To-do                             | Area       | Reach | Impact | Conf. | Effort | RICE |
 | --- | --------------------------------- | ---------- | ----: | -----: | ----: | -----: | ---: |
 | 1   | Search copy: measure, then extend | Growth     |    60 |      1 |   50% |    0.5 |   60 |
-| 2   | Guard the vote endpoint           | Ops        |   100 |      1 |   20% |    0.5 |   40 |
+| 2   | Watch BotID on votes              | Ops        |   100 |   0.25 |   20% |    0.1 |   50 |
 | 3   | Burgers category                  | Content    |    40 |      2 |   60% |    1.5 |   32 |
 | 4   | Fry Madness bracket               | Growth     |    70 |      2 |   40% |      2 |   28 |
 | 5   | Add the last missing chains       | Content    |    20 |      1 |   60% |    0.5 |   24 |
@@ -41,7 +41,7 @@ Re-check these numbers in January, and again before deciding on Fry Madness.
 ## Details
 
 1. **Search copy: measure, then extend.** The first pass is done (see Done). Around Dec 22, compare Search Console positions for the pages listed above and for the seven chain pages Google had found but not crawled (Burger King, Wendy's, Popeyes, Sonic, Del Taco, Nathan's Famous, Taco John's) plus Zaxby's, which it crawled and left out. If positions move, extend the same treatment to matchup pages and the LA spots.
-2. **Guard the vote endpoint.** The per-IP cap shipped with the `items` switch, the limits became atomic in Dec 2026 (a parallel burst can't slip past them), and the live check alerts above 300 votes an hour. No vote spam has shown up. If it does, add Vercel BotID (invisible, no CAPTCHA) to `/api/vote` alone, rather than challenging the whole site and breaking previews again.
+2. **Watch BotID on votes.** BotID now checks every vote (see Done). In the first week after it reaches production, open Firewall in the Vercel dashboard, filter traffic to BotID, and confirm real votes pass: the vote count in the database should keep its usual pace, and refused requests should look like scripts, not phones. If real people are refused, revert the BotID commit rather than loosening the rate limits.
 3. **Burgers category.** `items` is already keyed by category: add `lib/data/burgers.ts`, a glyph set and a nav tab. Since search is the channel, each new category is a new set of pages to rank. After burgers: nuggets, chicken sandwiches, shakes.
 4. **Fry Madness bracket.** A March bracket event with rounds that open each day. A seasonal traffic spike, and a natural first thing to sponsor (see Money). It only works with people to tell, so decide in January from the traffic then, and build in February if it's on.
 5. **Add the last missing chains.** 43 chains now. Confirmed but left out: Red Robin and Buffalo Wild Wings (sit-down), Hwy 55, Burgerville, Runza (small regional), Jollibee (cut unconfirmed). Couldn't confirm: Cook Out, Captain D's, Wienerschnitzel, Slim Chickens. Each one is a data entry, a slug and `yarn db:setup`.
@@ -56,6 +56,7 @@ Re-check these numbers in January, and again before deciding on Fry Madness.
 
 ## Done
 
+- **BotID on votes** (Dec 2026): every vote route runs Vercel BotID's free basic check inside `recordVote`, on top of the per-visitor and per-IP limits, which a script spread across many IP addresses could get around. Only the vote paths are protected; pages, previews and crawlers are untouched.
 - **Live check and alerts** (Dec 2026, in production since Dec 2): GitHub Actions checks the key pages and their preview images hourly, and the database and vote rate every 3 hours (`/api/health`, behind `HEALTH_CHECK_TOKEN`). A failure opens an issue assigned to Collin, so GitHub emails him. See Monitoring in the README. No new vendor.
 - **Vote data cache** (Dec 2026, in production since Dec 1): pages share one cached read of scores, records, movement and merch counts, which a vote marks stale. The fix for the Nov 30 outage.
 - **Atomic rate limits and cross-city links** (Dec 2026, in production since Dec 1): every limit checks and counts in one locked step, and a matchup between two cities' spots is a 404 instead of a crash.

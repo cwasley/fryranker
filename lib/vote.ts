@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { checkBotId } from 'botid/server'
 import { revalidateTag } from 'next/cache'
 import { getCategory, type Category } from './categories'
 import { VOTES_TAG } from './data-cache'
@@ -74,6 +75,18 @@ export function voteStatements(
   ]
 }
 
+/** Vercel BotID's verdict. Needs the client setup in instrumentation-client.ts. */
+async function fromBot() {
+  try {
+    const { isBot } = await checkBotId()
+    return isBot
+  } catch (error) {
+    // The rate limits still apply. Refusing here would turn a Vercel hiccup into lost votes.
+    console.error('BotID check failed:', error)
+    return false
+  }
+}
+
 const json = (body: unknown, status = 200, headers: HeadersInit = {}) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } })
 
@@ -92,6 +105,8 @@ export async function recordVote(request: Request, categoryKey: string) {
   if (!sameBoard(...category.items.filter((item) => item.id === winnerId || item.id === loserId))) {
     return json({ error: 'Those two are on different city boards' }, 400)
   }
+
+  if (await fromBot()) return json({ error: 'Vote not accepted' }, 403)
 
   const sql = db()
   const keys = clientKeys(request, category.key)

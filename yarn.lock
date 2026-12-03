@@ -1107,6 +1107,11 @@ baseline-browser-mapping@^2.11.37, baseline-browser-mapping@^2.9.19:
   resolved "https://registry.yarnpkg.com/baseline-browser-mapping/-/baseline-browser-mapping-2.11.39.tgz#4e99c4845e0c2100b6b1ef189bce3643d11e604e"
   integrity sha512-Q9buOYhr2ggrEZpImICecZTJHCCd8yXkRUokFlUEQ8uiD6oP82F4W4jWnhOHZYV+wlvrC51V7Wy0ULyWjil5Wg==
 
+botid@^1.5.14:
+  version "1.5.14"
+  resolved "https://registry.yarnpkg.com/botid/-/botid-1.5.14.tgz#0ed7b2b077c7db68b778290d28b7b594d8e83a76"
+  integrity sha512-pnT8xJ8U6mRV2EIrQGI7hxxA8P7J4xqa9Z1EdT7hDKKtWeZXYVKvDg/mg8A9uK8K9b/DtOFtAsHm52kXpe/lqA==
+
 brace-expansion@^1.1.7:
   version "1.1.22"
   resolved "https://registry.yarnpkg.com/brace-expansion/-/brace-expansion-1.1.22.tgz#82f87655acd0bae5c8a717bb0a81573e43ab42c0"
