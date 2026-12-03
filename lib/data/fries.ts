@@ -474,4 +474,92 @@ export const fries: Item[] = [
     about:
       "Jack's is an Alabama burger chain that dates to 1960. Its thick crinkle fries get a shake of Jack's special seasoning.",
   },
+  {
+    id: 43,
+    slug: 'cook-out',
+    name: 'Cook Out',
+    fullName: 'Cook Out Fries',
+    kind: 'Classic',
+    tags: ['Cajun on request', 'Tray side', 'Cheese fries option', 'Chili cheese option'],
+    note: 'Plain or with Cajun seasoning on request, and a go-to side on a Cook Out Tray.',
+    about:
+      "Cook Out's fries come regular or large, with Cajun seasoning on request, or as cheese fries or chili cheese fries. They're also one of the sides on a Cook Out Tray, the chain's combo of one main and two sides, alongside picks like hushpuppies and onion rings.",
+  },
+  {
+    id: 44,
+    slug: 'captain-ds',
+    name: "Captain D's",
+    fullName: "Captain D's French Fries",
+    kind: 'Classic',
+    tags: ['Straight cut', 'Crispy', 'Seafood side', 'Fish & Fries'],
+    note: 'Crispy straight-cut fries that ride along with batter-dipped fish and hush puppies.',
+    about:
+      "Captain D's opened as Mr. D's Seafood and Hamburgers in Donelson, Tennessee, in 1969, and now has more than 500 restaurants. Its crispy cut fries are the classic side with its batter-dipped fish fillets and hush puppies, as in the 2 Piece Fish & Fries.",
+  },
+  {
+    id: 45,
+    slug: 'wienerschnitzel',
+    name: 'Wienerschnitzel',
+    fullName: 'Wienerschnitzel French Fries',
+    kind: 'Classic',
+    tags: ['Salted', 'Chili cheese fries', 'Hot dog side', 'Three sizes'],
+    note: "The hot dog chain's fries, best known buried under its secret-recipe chili and cheddar.",
+    about:
+      "Wienerschnitzel has served hot dogs since 1961. Its fries are fried golden and salted, in small, medium and large, but the chain's favorite is Classic Chili Cheese Fries: fries under its secret-recipe chili and melted shredded cheddar. They even come rolled up in a Chili Cheese Fries Burrito.",
+  },
+  {
+    id: 46,
+    slug: 'slim-chickens',
+    name: 'Slim Chickens',
+    fullName: 'Slim Chickens Fries',
+    kind: 'Classic',
+    tags: ['Straight cut', 'Tender side', 'Sauce-ready', 'Regular or large'],
+    note: 'Straight fries next to hand-breaded tenders, made for a long lineup of house sauces.',
+    about:
+      'Slim Chickens started in Fayetteville, Arkansas, in 2003, built around hand-breaded chicken tenders. Its fries come regular or large, and the chain suggests pairing them with its house sauces, from Slim Sauce and Cayenne Ranch to Mango Habanero and Korean BBQ.',
+  },
+  {
+    id: 47,
+    slug: 'hwy-55',
+    name: 'Hwy 55',
+    fullName: 'Hwy 55 Fries',
+    kind: 'Classic',
+    tags: ['Gravy fries option', 'Loaded option', 'Chili cheese option', 'Diner side'],
+    note: 'Diner fries, plain or loaded up with chili, cheese, gravy, or bacon and jalapeños.',
+    about:
+      'Hwy 55 Burgers, Shakes & Fries is a diner-style chain Kenney Moore founded in North Carolina in 1991. Its fries come plain or topped five ways: chili, chili cheese, cheese, gravy, or loaded with melted cheese, bacon and jalapeños.',
+  },
+  {
+    id: 48,
+    slug: 'burgerville',
+    name: 'Burgerville',
+    fullName: 'Burgerville Fries',
+    kind: 'Classic',
+    tags: ['Lightly salted', 'Straight cut', 'Seasonal rosemary fries', 'Pacific Northwest'],
+    note: 'Lightly salted classics all year, with rosemary shoestrings when they come back in season.',
+    about:
+      'Burgerville is a Pacific Northwest burger chain that sources over 75% of its menu within 400 miles and turns its used fry oil into biofuel. Its Classic Fries are lightly salted, and for a seasonal run it brings back Rosemary Shoestring Fries, tossed in a rosemary seasoning Spiceology makes for the chain.',
+  },
+  {
+    id: 49,
+    slug: 'runza',
+    name: 'Runza',
+    fullName: 'Runza Crinkle-Cut Fries',
+    kind: 'Crinkle Cut',
+    tags: ['Made to order', 'Ketchup-holding ridges', 'Frings combo', 'Midwest chain'],
+    note: 'Crinkle-cut and made to order, or sharing the bag with onion rings as Frings.',
+    about:
+      'Runza started in Lincoln, Nebraska, in 1949 and is named for its sandwich: fresh-baked bread stuffed with ground beef, onions, spices and cabbage. Its fries are crinkle-cut and made to order, and Frings put fries and onion rings in the same bag.',
+  },
+  {
+    id: 50,
+    slug: 'jollibee',
+    name: 'Jollibee',
+    fullName: 'Jollibee Jolly Crispy Fries',
+    kind: 'Shoestring',
+    tags: ['Crispy', 'Cheddar option', 'Sour cream & onion option', 'Chickenjoy side'],
+    note: 'Crispy shoestrings, plain or in Cheesy Cheddar or Sour Cream and Onion flavor.',
+    about:
+      'Jollibee is the Filipino fast food chain known for Chickenjoy, its hand-breaded fried chicken. Its Jolly Crispy Fries are shoestring-cut, and they also come as Jolly Flavored Fries in Cheesy Cheddar or Sour Cream and Onion.',
+  },
 ]
