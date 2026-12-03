@@ -19,7 +19,7 @@ import { directionsUrl } from '@/lib/items'
 import { DIRECT_VOTES, split } from '@/lib/reveal'
 import { getMovement, movementLabel } from '@/lib/movement'
 import { getMatchups, getStandings, NEW_UNTIL, rankLabel } from '@/lib/standings'
-import { formatCount, titleCase } from '@/lib/text'
+import { formatCount, longestWord, titleCase } from '@/lib/text'
 import { social } from '@/lib/metadata'
 
 export const revalidate = 600
@@ -119,7 +119,10 @@ export default async function ItemPage({ params }: PageProps<'/[category]/[slug]
                   </span>
                 ) : null}
               </p>
-              <h1 className="cond">
+              <h1
+                className="cond"
+                style={{ '--chars': longestWord(ranked.fullName) } as React.CSSProperties}
+              >
                 <Name text={ranked.fullName} />
               </h1>
             </div>

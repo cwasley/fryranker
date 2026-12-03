@@ -1,15 +1,16 @@
 import { fries } from './data/fries'
 import { localFries } from './data/local/fries'
 import { sauces } from './data/sauces'
+import { burgers } from './data/burgers'
 import { cities, type City } from './cities'
-import { nav } from './nav'
+import { nav, navList, type NavCategory } from './nav'
 import type { Item } from './items'
 
 export type Insight = { label: string; value: string; hint: string }
 
 export type Category = {
   /** Also the `category` value on this category's rows in `items`, `matchups` and `votes`. */
-  key: 'fries' | 'sauces'
+  key: 'fries' | 'sauces' | 'burgers'
   items: Item[]
   /** Where the ranker lives. */
   home: string
@@ -104,6 +105,31 @@ const sauceInsights = (top: Item[]): Insight[] => {
   ]
 }
 
+const STACKED = new Set(['double', 'bacon', 'decker'])
+
+const burgerInsights = (top: Item[]): Insight[] => {
+  const smash = top.filter((item) => item.build === 'smash').length
+  const stacked = top.filter((item) => item.build && STACKED.has(item.build)).length
+  const bacon = countMatches(top, /bacon/i)
+  return [
+    {
+      label: 'Patty',
+      value: smash >= 3 ? 'Smash devotee' : smash === 0 ? 'Thick + juicy' : 'Patty-agnostic',
+      hint: 'Smashed vs thick',
+    },
+    {
+      label: 'Stack',
+      value: stacked >= 3 ? 'Go big' : stacked <= 1 ? 'Keep it single' : 'Balanced',
+      hint: 'Based on winners',
+    },
+    {
+      label: 'Toppings',
+      value: bacon >= 2 ? 'Bacon person' : 'Classic build',
+      hint: 'Top 5 trend',
+    },
+  ]
+}
+
 export const categories: Record<Category['key'], Category> = {
   fries: {
     ...nav.fries,
@@ -131,12 +157,44 @@ export const categories: Record<Category['key'], Category> = {
     insights: sauceInsights,
     matchupTitle: (a, b) => `${a.fullName} vs ${b.fullName}`,
   },
+  burgers: {
+    ...nav.burgers,
+    items: burgers,
+    one: 'burger',
+    many: 'burgers',
+    plural: 'fast food burgers',
+    kindLabel: 'From',
+    ticketTitle: "What's on it",
+    voteApi: '/api/burgers/vote',
+    storageKey: 'burgerranker',
+    insights: burgerInsights,
+    matchupTitle: (a, b) => `${a.fullName} vs ${b.fullName}`,
+  },
 }
 
-export const categoryList = Object.values(categories)
+/**
+ * Burgers are on for local dev and preview.fryranker.com, and off in production until this
+ * becomes `true`. While it's off there, every burger page, matchup, share link, preview image,
+ * vote, sitemap entry and the nav tab 404s or disappears. Server-only: the browser has no
+ * `VERCEL_ENV`, so client components get the live categories from server props.
+ */
+export const BURGERS_LIVE = process.env.VERCEL_ENV !== 'production'
+
+const live: Record<Category['key'], boolean> = { fries: true, sauces: true, burgers: BURGERS_LIVE }
+
+/** Every category, live or not. Only database setup uses this, so rows exist before launch. */
+export const allCategories = Object.values(categories)
+
+/** The categories the site shows. */
+export const categoryList = allCategories.filter((category) => live[category.key])
 
 export const getCategory = (key: string): Category | undefined =>
-  Object.hasOwn(categories, key) ? categories[key as Category['key']] : undefined
+  Object.hasOwn(categories, key) && live[key as Category['key']]
+    ? categories[key as Category['key']]
+    : undefined
+
+/** Header tabs for the live categories, for the layout to pass to `SiteHeader`. */
+export const liveNav: NavCategory[] = navList.filter((c) => live[c.key])
 
 export const itemPath = (category: Category, item: Item) => `${category.base}/${item.slug}`
 

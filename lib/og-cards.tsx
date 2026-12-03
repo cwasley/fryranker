@@ -18,7 +18,9 @@ export async function rankerCard(category: Category, city?: City) {
         <Plate>
           {city
             ? `${items.filter(isLocal).length} local spots`
-            : `${roundedCount(totalVotes)} votes`}
+            : totalVotes
+              ? `${roundedCount(totalVotes)} votes`
+              : 'New board'}
         </Plate>
         <div style={cond(100)}>
           {city
@@ -42,9 +44,13 @@ export async function rankerCard(category: Category, city?: City) {
             key={item.id}
             style={cond(size, { color: '#ffe9b8', alignItems: 'center', gap: 14 })}
           >
-            <div style={{ display: 'flex', color: C.mustard, width: 34 }}>{i + 1}</div>
+            <div style={{ display: 'flex', color: C.mustard, width: 34 }}>
+              {!city && item.isNew ? '•' : i + 1}
+            </div>
             <div style={{ display: 'flex', flex: 1 }}>{item.name}</div>
-            <div style={{ display: 'flex', color: C.paper, paddingLeft: 12 }}>{item.score}</div>
+            <div style={{ display: 'flex', color: C.paper, paddingLeft: 12 }}>
+              {!city && item.isNew ? 'New' : item.score}
+            </div>
           </div>
         ))}
       </div>

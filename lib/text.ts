@@ -16,3 +16,6 @@ export function list(items: string[]) {
 }
 
 export const titleCase = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase())
+
+/** Length of the longest unbreakable run: `Name` lets lines break at spaces and slashes. */
+export const longestWord = (s: string) => Math.max(...s.split(/[\s/]+/).map((word) => word.length))

@@ -1,5 +1,5 @@
 import type { NeonQueryFunction } from '@neondatabase/serverless'
-import { categoryList } from './categories'
+import { allCategories } from './categories'
 import { START_SCORE } from './elo'
 
 type Sql = NeonQueryFunction<false, false>
@@ -91,7 +91,7 @@ export async function setupDatabase(sql: Sql, log: (line: string) => void = cons
   ])
   log('Tables ready.')
 
-  for (const category of categoryList) {
+  for (const category of allCategories) {
     const added = (await sql.transaction(
       category.items.map(
         (item) => sql`

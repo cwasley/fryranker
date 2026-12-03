@@ -4,7 +4,7 @@ import { DIRECT_VOTES, split } from './reveal'
 import { NEW_UNTIL, type HeadToHead, type Ranked } from './standings'
 import { formatCount, list, votes } from './text'
 
-/** Fries take "they" ("Five Guys Fries are"); a sauce takes "it" ("Cane's Sauce is"). */
+/** Fries take "they" ("Five Guys Fries are"); a sauce or burger takes "it" ("Cane's Sauce is"). */
 const grammar = (category: Category) =>
   category.key === 'fries'
     ? { are: 'Are', them: 'them', theyre: "they're", theyd: "they'd", get: 'get' }
@@ -88,15 +88,25 @@ export function itemFaq({
 export function boardFaq(category: Category, items: Ranked[], ranked: number, totalVotes: number) {
   const [first] = items
   const last = items[ranked - 1]
+  const runnersUp = items.slice(1, Math.min(ranked, 3)).map((item) => item.name)
   return [
-    {
-      q: `Who has the best ${category.plural}?`,
-      a: `${first.name} is #1 right now, with ${first.score} points after ${formatCount(first.battles)} votes. ${list([items[1].name, items[2].name])} round out the top three.`,
-    },
-    {
-      q: `Which ${category.plural} rank last?`,
-      a: `${last.name} is at the bottom, #${last.rank} of ${ranked} with ${last.score} points. Every vote moves the board, so that can change.`,
-    },
+    ranked
+      ? {
+          q: `Who has the best ${category.plural}?`,
+          a: `${first.name} is #1 right now, with ${first.score} points after ${formatCount(first.battles)} votes.${runnersUp.length === 2 ? ` ${list(runnersUp)} round out the top three.` : ''}`,
+        }
+      : {
+          q: `Who has the best ${category.plural}?`,
+          a: `Nobody yet. This board is new, and each ${category.one} gets a rank after ${NEW_UNTIL} votes. Pick between two at a time to decide it.`,
+        },
+    ...(ranked >= 2
+      ? [
+          {
+            q: `Which ${category.plural} rank last?`,
+            a: `${last.name} is at the bottom, #${last.rank} of ${ranked} with ${last.score} points. Every vote moves the board, so that can change.`,
+          },
+        ]
+      : []),
     {
       q: `How are the ${category.many} ranked?`,
       a: `Two at a time. You pick the one you'd rather have, and the winner takes points from the loser, more for an upset. After ${formatCount(totalVotes)} votes, those points set the order on the menu board.`,

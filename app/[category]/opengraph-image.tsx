@@ -5,7 +5,7 @@ import { rankerCard } from '@/lib/og-cards'
 
 export const revalidate = 3600
 export const dynamicParams = false
-export const alt = 'The best fast food sauces, ranked by head-to-head votes'
+export const alt = 'A FryRanker board, ranked by head-to-head votes'
 export const size = OG_SIZE
 export const contentType = 'image/png'
 

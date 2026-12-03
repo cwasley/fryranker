@@ -1,3 +1,5 @@
+export type BurgerBuild = 'single' | 'double' | 'smash' | 'bacon' | 'decker' | 'ring' | 'slider'
+
 export type Item = {
   /** With the category, the primary key in `items`. Never renumber: votes and matchups reference it. */
   id: number
@@ -5,10 +7,12 @@ export type Item = {
   slug: string
   name: string
   fullName: string
-  /** Fry style or the sauce's restaurant. */
+  /** Fry style, or the restaurant for sauces and burgers. */
   kind: string
   /** Sauce color for its dipping-cup glyph. */
   color?: string
+  /** A burger's build, for its glyph. */
+  build?: BurgerBuild
   tags: string[]
   note: string
   /** A few sentences for the item's page: what it is and what sets it apart. Facts only. */

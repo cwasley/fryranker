@@ -97,7 +97,7 @@ export function Disc({ category, item, size }: { category: Category; item: Item;
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: size,
-        background: category.key === 'sauces' ? C.paper : C.mustard,
+        background: category.key === 'fries' ? C.mustard : C.paper,
         border: `5px solid ${C.ink}`,
         boxShadow: `9px 9px 0 ${C.ink}`,
       })}

@@ -17,7 +17,7 @@ import { badge, isHotTake, split, verdict, type Split } from '@/lib/reveal'
 import { sharePath } from '@/lib/share'
 import { rankLabel, type MatchupRow, type Ranked } from '@/lib/rank'
 import { rankedTaste, useTaste } from '@/lib/taste'
-import { list } from '@/lib/text'
+import { list, longestWord } from '@/lib/text'
 import { readIds, SPOTS_EVENT, visitorKeys, writeIds } from '@/lib/visitor'
 import Barcode from './Barcode'
 import Disc from './Disc'
@@ -447,7 +447,10 @@ export default function Ranker({
               <span className="plate">{rankLabel(item)}</span>
               <Disc category={category} item={item} />
               <span>
-                <span className="name cond">
+                <span
+                  className="name cond"
+                  style={{ '--chars': longestWord(item.name) } as React.CSSProperties}
+                >
                   <Name text={item.name} />
                 </span>
                 <span className="kind-tag">{item.kind}</span>

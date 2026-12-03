@@ -2,9 +2,10 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { nav, navList } from '@/lib/nav'
+import { nav, type NavCategory } from '@/lib/nav'
 
-export default function SiteHeader() {
+/** `navList` is the live categories, from the server: some are hidden in production. */
+export default function SiteHeader({ navList }: { navList: NavCategory[] }) {
   const pathname = usePathname()
   const active =
     navList.find(

@@ -5,6 +5,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import JsonLd from '@/components/JsonLd'
 import SiteFooter from '@/components/SiteFooter'
 import SiteHeader from '@/components/SiteHeader'
+import { liveNav } from '@/lib/categories'
 import { social } from '@/lib/metadata'
 import { site } from '@/lib/site'
 import './globals.css'
@@ -39,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={archivo.variable}>
       <body>
-        <SiteHeader />
+        <SiteHeader navList={liveNav} />
         {children}
         <SiteFooter />
         <JsonLd

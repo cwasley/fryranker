@@ -9,15 +9,20 @@ import { itemPath, type Category } from '@/lib/categories'
 import { withoutAbout } from '@/lib/items'
 import { absoluteUrl, site } from '@/lib/site'
 import { getMovement } from '@/lib/movement'
-import { getMatchups, getStandings } from '@/lib/standings'
+import { getMatchups, getStandings, NEW_UNTIL } from '@/lib/standings'
 import { formatCount, list, roundedCount, titleCase } from '@/lib/text'
 import { social } from '@/lib/metadata'
 
 export async function rankerMetadata(category: Category): Promise<Metadata> {
-  const { items, totalVotes } = await getStandings(category)
+  const { items, ranked, totalVotes } = await getStandings(category)
   const [first, second, third] = items
-  const title = `Best ${titleCase(category.plural)}, Ranked by ${roundedCount(totalVotes)} Votes | ${site.name}`
-  const description = `${first.name} leads the ${category.plural} rankings, then ${list([second.name, third.name])}. Pick between two ${category.many} at a time and see where all ${items.length} land.`
+  const title = totalVotes
+    ? `Best ${titleCase(category.plural)}, Ranked by ${roundedCount(totalVotes)} Votes | ${site.name}`
+    : `Best ${titleCase(category.plural)}, Ranked by Your Votes | ${site.name}`
+  const description =
+    ranked >= 3
+      ? `${first.name} leads the ${category.plural} rankings, then ${list([second.name, third.name])}. Pick between two ${category.many} at a time and see where all ${items.length} land.`
+      : `Which ${category.plural} are best? Pick between two at a time to rank all ${items.length}, including the ${list([first.fullName, second.fullName, third.fullName])}.`
   return {
     title: { absolute: title },
     description,
@@ -76,12 +81,20 @@ export default async function RankerPage({ category }: { category: Category }) {
         <h2 id="intro-title" className="cond">
           The best {category.plural}, by the numbers
         </h2>
-        <p>
-          {formatCount(totalVotes)} head-to-head votes put{' '}
-          <Link href={itemPath(category, first)}>{first.fullName}</Link> at the top of the{' '}
-          {category.plural} rankings with {first.score} points, ahead of{' '}
-          {list([second.name, third.name])}. Every vote moves the board. Updated {updated}.
-        </p>
+        {ranked >= 3 ? (
+          <p>
+            {formatCount(totalVotes)} head-to-head votes put{' '}
+            <Link href={itemPath(category, first)}>{first.fullName}</Link> at the top of the{' '}
+            {category.plural} rankings with {first.score} points, ahead of{' '}
+            {list([second.name, third.name])}. Every vote moves the board. Updated {updated}.
+          </p>
+        ) : (
+          <p>
+            The {category.plural} board is new. Each {category.one} gets a rank after {NEW_UNTIL}{' '}
+            votes, and {formatCount(totalVotes)} are in so far. Pick between two at a time to set
+            the order. Updated {updated}.
+          </p>
+        )}
       </section>
       <Faq
         title={`${category.navLabel} questions`}

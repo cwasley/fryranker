@@ -1,5 +1,5 @@
 import type { Category } from './categories'
-import type { Item } from './items'
+import type { BurgerBuild, Item } from './items'
 
 // Colors are inline rather than CSS classes so the same markup works in the
 // link-preview cards, which render outside the page stylesheet.
@@ -113,9 +113,216 @@ const dipCup = (color: string) =>
   `<path fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" d="${cup}"/>` +
   `<path fill="#d9d4c7" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" d="M10,26 L30,26 C39,25 46,18 49,10 Q51,6 55,8 Q58,10 56,14 C52,23 44,29 32,30 L10,30 Z"/>`
 
+const BUN = '#f2a945'
+const STEAMED = '#f7dca6'
+const PATTY = '#6b3a1e'
+const CHEESE = '#ffc531'
+const LETTUCE = '#6cbf3c'
+const TOMATO = '#d62718'
+const BACON = '#b8432b'
+const RING = '#f3cf86'
+const SEED = '#fff6e5'
+
+const outlined = (fill: string) =>
+  `fill="${fill}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"`
+
+/** One layer of a burger: its height, and how to draw it with its top at `y` between `l` and `r`. */
+type Layer = { h: number; draw: (y: number, l: number, r: number) => string }
+
+const bottomBun = (fill = BUN): Layer => ({
+  h: 7,
+  draw: (y, l, r) =>
+    `<path ${outlined(fill)} d="M${l + 1},${y} H${r - 1} V${y + 3} Q${r - 1},${y + 7} ${r - 5},${y + 7} H${l + 5} Q${l + 1},${y + 7} ${l + 1},${y + 3} Z"/>`,
+})
+
+const topBun = (fill = BUN, seeds = true, h = 15): Layer => ({
+  h,
+  draw: (y, l, r) => {
+    const mid = (l + r) / 2
+    const base = y + h
+    const dome = `<path ${outlined(fill)} d="M${l},${base - 2} C${l},${y + 2} ${l + 8},${y} ${mid},${y} C${r - 8},${y} ${r},${y + 2} ${r},${base - 2} Q${r},${base} ${r - 2},${base} H${l + 2} Q${l},${base} ${l},${base - 2} Z"/>`
+    if (!seeds) return dome
+    return (
+      dome +
+      [
+        [-11, 6, -30],
+        [-4, 4, -10],
+        [4, 4, 10],
+        [11, 6, 30],
+        [-7, 9, -15],
+        [1, 8, 0],
+        [8, 9, 15],
+      ]
+        .map(
+          ([dx, dy, rot]) =>
+            `<ellipse fill="${SEED}" stroke="${INK}" stroke-width="0.8" cx="${mid + dx}" cy="${y + dy}" rx="1.9" ry="1.1" transform="rotate(${rot} ${mid + dx} ${y + dy})"/>`
+        )
+        .join('')
+    )
+  },
+})
+
+const middleBun: Layer = {
+  h: 5,
+  draw: (y, l, r) =>
+    `<rect ${outlined(BUN)} x="${l + 1}" y="${y}" width="${r - l - 2}" height="5" rx="2.5"/>`,
+}
+
+const patty = (h = 7): Layer => ({
+  h,
+  draw: (y, l, r) =>
+    `<rect ${outlined(PATTY)} x="${l - 1}" y="${y}" width="${r - l + 2}" height="${h}" rx="${h / 2}"/>`,
+})
+
+/** Thin and wider than the bun, with crisp, lacy edges. */
+const smashPatty: Layer = {
+  h: 5,
+  draw: (y, l, r) =>
+    `<path ${outlined(PATTY)} d="M${l - 3},${y + 1} L${l + 1},${y} H${r - 1} L${r + 3},${y + 1} L${r + 1},${y + 2.5} L${r + 4},${y + 3.5} L${r},${y + 5} H${l} L${l - 4},${y + 3.5} L${l - 1},${y + 2.5} Z"/>`,
+}
+
+/** A slider patty: the five holes that let it steam through. */
+const sliderPatty: Layer = {
+  h: 6,
+  draw: (y, l, r) =>
+    `<rect ${outlined(PATTY)} x="${l}" y="${y}" width="${r - l}" height="6" rx="2"/>` +
+    [0.2, 0.35, 0.5, 0.65, 0.8]
+      .map((t) => `<circle fill="${INK}" cx="${l + (r - l) * t}" cy="${y + 3}" r="0.9"/>`)
+      .join(''),
+}
+
+const cheese: Layer = {
+  h: 3,
+  draw: (y, l, r) => {
+    const b = y + 3.5
+    return `<path ${outlined(CHEESE)} d="M${l - 1},${y} H${r + 1} V${b} H${r - 9} L${r - 12},${b + 5} L${r - 15},${b} H${l + 15} L${l + 12},${b + 4} L${l + 9},${b} H${l - 1} Z"/>`
+  },
+}
+
+const lettuce: Layer = {
+  h: 4,
+  draw: (y, l, r) => {
+    let d = `M${l - 3},${y + 4}`
+    const n = 8
+    const step = (r - l + 6) / n
+    for (let i = 0; i < n; i++) {
+      const x = l - 3 + i * step
+      d += ` Q${(x + step / 2).toFixed(1)},${y - 2} ${(x + step).toFixed(1)},${y + 1.5}`
+    }
+    d += ` L${r + 3},${y + 4.5} H${l - 3} Z`
+    return `<path ${outlined(LETTUCE)} d="${d}"/>`
+  },
+}
+
+const tomato: Layer = {
+  h: 4,
+  draw: (y, l, r) =>
+    `<rect ${outlined(TOMATO)} x="${l + 2}" y="${y}" width="${r - l - 4}" height="4.5" rx="2"/>`,
+}
+
+const bacon: Layer = {
+  h: 4,
+  draw: (y, l, r) => {
+    const n = 6
+    const step = (r - l + 8) / n
+    const x = (i: number) => (l - 4 + i * step).toFixed(1)
+    const bend = (i: number) => (i % 2 ? 2 : -2)
+    let d = `M${x(0)},${y}`
+    for (let i = 0; i < n; i++) d += ` Q${x(i + 0.5)},${y + bend(i)} ${x(i + 1)},${y}`
+    d += ` L${x(n)},${y + 4}`
+    for (let i = n - 1; i >= 0; i--) d += ` Q${x(i + 0.5)},${y + 4 + bend(i)} ${x(i)},${y + 4}`
+    return (
+      `<path ${outlined(BACON)} d="${d} Z"/>` +
+      `<path fill="none" stroke="#f4c2a8" stroke-width="1" stroke-linecap="round" d="M${l + 2},${y + 2} H${r - 2}"/>`
+    )
+  },
+}
+
+/** Two onion rings poking out each side. */
+const onionRings: Layer = {
+  h: 5,
+  draw: (y, l, r) =>
+    [l + 6, r - 6]
+      .map(
+        (cx) =>
+          `<ellipse ${outlined(RING)} cx="${cx}" cy="${y + 2.5}" rx="10" ry="3.2"/>` +
+          `<ellipse fill="${PATTY}" cx="${cx}" cy="${y + 2.5}" rx="5" ry="1.2"/>`
+      )
+      .join(''),
+}
+
+const onionBits: Layer = {
+  h: 2.5,
+  draw: (y, l, r) =>
+    [0.15, 0.38, 0.62, 0.85]
+      .map(
+        (t) =>
+          `<rect fill="#ece3c8" stroke="${INK}" stroke-width="1" x="${l + (r - l) * t - 2.5}" y="${y}" width="5" height="3" rx="1.2"/>`
+      )
+      .join(''),
+}
+
+const builds: Record<BurgerBuild, { width: number; layers: Layer[] }> = {
+  single: {
+    width: 42,
+    layers: [bottomBun(), patty(), cheese, tomato, lettuce, topBun()],
+  },
+  double: {
+    width: 42,
+    layers: [bottomBun(), patty(6), cheese, patty(6), cheese, lettuce, topBun()],
+  },
+  smash: {
+    width: 40,
+    layers: [bottomBun(), smashPatty, cheese, smashPatty, cheese, topBun(BUN, false)],
+  },
+  bacon: {
+    width: 42,
+    layers: [bottomBun(), patty(6), cheese, bacon, patty(6), cheese, bacon, topBun()],
+  },
+  decker: {
+    width: 42,
+    layers: [
+      bottomBun(),
+      patty(6),
+      cheese,
+      lettuce,
+      middleBun,
+      patty(6),
+      lettuce,
+      topBun(BUN, true, 13),
+    ],
+  },
+  ring: {
+    width: 42,
+    layers: [bottomBun(), patty(), cheese, bacon, onionRings, topBun()],
+  },
+  slider: {
+    width: 38,
+    layers: [bottomBun(STEAMED), sliderPatty, onionBits, topBun(STEAMED, false, 13)],
+  },
+}
+
+/** Layers are drawn bottom-up, so cheese drips over the patty beneath it. */
+function burger(build: BurgerBuild) {
+  const { width, layers } = builds[build]
+  const l = 32 - width / 2
+  const r = 32 + width / 2
+  let y = 32 + layers.reduce((sum, layer) => sum + layer.h, 0) / 2
+  let out = ''
+  for (const layer of layers) {
+    y -= layer.h
+    out += layer.draw(y, l, r)
+  }
+  return `<g transform="translate(32 32) scale(1.2) translate(-32 -32)">${out}</g>`
+}
+
 /** The item's glyph as a standalone SVG document. */
 export function glyphSvg(category: Category, item: Item) {
   const inner =
-    category.key === 'sauces' ? dipCup(item.color ?? '#c8231a') : shapes[cutOf(item.kind)]()
+    category.key === 'sauces'
+      ? dipCup(item.color ?? '#c8231a')
+      : category.key === 'burgers'
+        ? burger(item.build ?? 'single')
+        : shapes[cutOf(item.kind)]()
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">${inner}</svg>`
 }

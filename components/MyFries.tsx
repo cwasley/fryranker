@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import {
+  allCategories,
   categories,
-  categoryList,
   citiesFor,
   cityPath,
   itemPath,
@@ -43,9 +43,18 @@ function useMyRanking(category: Category) {
 export default function MyFries({ crowd }: Props) {
   const fries = categories.fries
   const mine = useMyRanking(fries)
-  const sauces = useMyRanking(categories.sauces)
-  const { taste: friesTaste } = useTaste(fries)
-  const { taste: sauceTaste } = useTaste(categories.sauces)
+  const rankings: Record<Category['key'], ReturnType<typeof useMyRanking>> = {
+    fries: mine,
+    sauces: useMyRanking(categories.sauces),
+    burgers: useMyRanking(categories.burgers),
+  }
+  const comparisons: Record<Category['key'], number> = {
+    fries: useTaste(fries).taste.comparisons,
+    sauces: useTaste(categories.sauces).taste.comparisons,
+    burgers: useTaste(categories.burgers).taste.comparisons,
+  }
+  // The server only sends the crowd's ranks for live categories.
+  const shown = allCategories.filter((category) => crowd[category.key])
   const keys = visitorKeys(fries)
   const [ready, setReady] = useState(false)
   const [been, setBeen] = useState<Set<number>>(new Set())
@@ -64,7 +73,8 @@ export default function MyFries({ crowd }: Props) {
   if (!ready) return <div className="me placeholder" aria-hidden />
 
   const top = mine.slice(0, 5).map((entry) => entry.item)
-  const picks = friesTaste.comparisons + sauceTaste.comparisons
+  const picks = shown.reduce((sum, category) => sum + comparisons[category.key], 0)
+  const rankedCount = shown.reduce((sum, category) => sum + rankings[category.key].length, 0)
   const profile = top.length >= 3 ? fries.insights(top) : []
   const city = citiesFor(fries)[0]
   const locals = city ? localsIn(fries, city.key) : []
@@ -93,7 +103,7 @@ export default function MyFries({ crowd }: Props) {
 
       <div className="me-stats">
         <div className="price">
-          <b className="cond">{mine.length + sauces.length}</b>
+          <b className="cond">{rankedCount}</b>
           <small>Things ranked</small>
         </div>
         <div className="price">
@@ -172,8 +182,8 @@ export default function MyFries({ crowd }: Props) {
             </section>
           )}
 
-          {categoryList.map((category) => {
-            const ranking = category.key === 'fries' ? mine : sauces
+          {shown.map((category) => {
+            const ranking = rankings[category.key]
             if (!ranking.length) return null
             return (
               <section key={category.key} className="me-card">
