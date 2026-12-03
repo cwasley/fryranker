@@ -82,14 +82,16 @@ function subscribe(listener: () => void) {
   }
 }
 
+function serverTaste(category: Category): Taste {
+  if (!serverSnapshots.has(category.key)) serverSnapshots.set(category.key, fresh(category))
+  return serverSnapshots.get(category.key)!
+}
+
 export function useTaste(category: Category) {
   const taste = useSyncExternalStore(
     subscribe,
     () => read(category),
-    () => {
-      if (!serverSnapshots.has(category.key)) serverSnapshots.set(category.key, fresh(category))
-      return serverSnapshots.get(category.key)!
-    }
+    () => serverTaste(category)
   )
 
   const record = useCallback(
@@ -124,3 +126,25 @@ export function useTaste(category: Category) {
 }
 
 export const rankedTaste = (taste: Taste) => [...taste.entries].sort((a, b) => b.score - a.score)
+
+const groupSnapshots = new Map<string, Taste[]>()
+const serverGroups = new Map<string, Taste[]>()
+
+/** Read-only `useTaste` for several categories at once, in the order given. */
+export function useTastes(list: Category[]): Taste[] {
+  const id = list.map((category) => category.key).join()
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      const next = list.map(read)
+      const prev = groupSnapshots.get(id)
+      if (prev?.every((taste, i) => taste === next[i])) return prev
+      groupSnapshots.set(id, next)
+      return next
+    },
+    () => {
+      if (!serverGroups.has(id)) serverGroups.set(id, list.map(serverTaste))
+      return serverGroups.get(id)!
+    }
+  )
+}

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
   allCategories,
   categories,
@@ -11,10 +11,11 @@ import {
   localsIn,
   type Category,
 } from '@/lib/categories'
+import type { City } from '@/lib/cities'
 import { directionsUrl, type Item } from '@/lib/items'
 import { suggestSpots } from '@/lib/recommend'
-import { sharePath } from '@/lib/share'
-import { rankedTaste, useTaste } from '@/lib/taste'
+import { SHARE_SIZE, sharePath } from '@/lib/share'
+import { rankedTaste, useTastes, type Taste } from '@/lib/taste'
 import { list } from '@/lib/text'
 import { readIds, SPOTS_EVENT, visitorKeys, writeIds } from '@/lib/visitor'
 import Disc from './Disc'
@@ -26,35 +27,26 @@ type Props = {
 }
 
 /** The visitor's picks for one category, best first: only items they've actually compared. */
-function useMyRanking(category: Category) {
-  const { taste } = useTaste(category)
-  return useMemo(
-    () =>
-      rankedTaste(taste)
-        .filter((entry) => entry.comps > 0)
-        .flatMap((entry) => {
-          const item = category.items.find((i) => i.id === entry.id)
-          return item ? [{ item, ...entry }] : []
-        }),
-    [taste, category]
-  )
-}
+const myRanking = (category: Category, taste: Taste) =>
+  rankedTaste(taste)
+    .filter((entry) => entry.comps > 0)
+    .flatMap((entry) => {
+      const item = category.items.find((i) => i.id === entry.id)
+      return item ? [{ item, ...entry }] : []
+    })
+
+type Ranking = ReturnType<typeof myRanking>
 
 export default function MyFries({ crowd }: Props) {
   const fries = categories.fries
-  const mine = useMyRanking(fries)
-  const rankings: Record<Category['key'], ReturnType<typeof useMyRanking>> = {
-    fries: mine,
-    sauces: useMyRanking(categories.sauces),
-    burgers: useMyRanking(categories.burgers),
-  }
-  const comparisons: Record<Category['key'], number> = {
-    fries: useTaste(fries).taste.comparisons,
-    sauces: useTaste(categories.sauces).taste.comparisons,
-    burgers: useTaste(categories.burgers).taste.comparisons,
-  }
   // The server only sends the crowd's ranks for live categories.
   const shown = allCategories.filter((category) => crowd[category.key])
+  const tastes = useTastes(shown)
+  const mine = shown.map((category, i) => ({
+    category,
+    ranking: myRanking(category, tastes[i]),
+    picks: tastes[i].comparisons,
+  }))
   const keys = visitorKeys(fries)
   const [ready, setReady] = useState(false)
   const [been, setBeen] = useState<Set<number>>(new Set())
@@ -67,22 +59,17 @@ export default function MyFries({ crowd }: Props) {
     /* eslint-enable react-hooks/set-state-in-effect */
     window.addEventListener(SPOTS_EVENT, load)
     return () => window.removeEventListener(SPOTS_EVENT, load)
-  }, [keys.been, fries.storageKey])
+  }, [keys.been])
 
   // Storage is only readable after hydration; render nothing personal until then.
   if (!ready) return <div className="me placeholder" aria-hidden />
 
-  const top = mine.slice(0, 5).map((entry) => entry.item)
-  const picks = shown.reduce((sum, category) => sum + comparisons[category.key], 0)
-  const rankedCount = shown.reduce((sum, category) => sum + rankings[category.key].length, 0)
-  const profile = top.length >= 3 ? fries.insights(top) : []
+  const ranked = mine.filter((entry) => entry.ranking.length)
+  const unranked = mine.filter((entry) => !entry.ranking.length).map((entry) => entry.category)
+  const picks = mine.reduce((sum, entry) => sum + entry.picks, 0)
+  const rankedCount = mine.reduce((sum, entry) => sum + entry.ranking.length, 0)
   const city = citiesFor(fries)[0]
-  const locals = city ? localsIn(fries, city.key) : []
-  const tried = locals.filter((item) => been.has(item.id))
-  const suggestions = suggestSpots(
-    top,
-    locals.filter((item) => !been.has(item.id))
-  )
+  const tried = city ? localsIn(fries, city.key).filter((item) => been.has(item.id)) : []
 
   const markBeen = (item: Item) => {
     const next = new Set([...been, item.id])
@@ -91,6 +78,18 @@ export default function MyFries({ crowd }: Props) {
     writeIds(keys.been, next)
     setBeen(next)
   }
+
+  const startLinks = unranked.length > 0 && (
+    <ul className="me-start">
+      {unranked.map((category) => (
+        <li key={category.key}>
+          <Link href={category.home} className="cond">
+            Start ranking {category.many} <span aria-hidden>→</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
 
   return (
     <div className="me">
@@ -116,126 +115,162 @@ export default function MyFries({ crowd }: Props) {
         </div>
       </div>
 
-      {!rankedCount ? (
+      {!ranked.length ? (
         <section className="me-empty">
           <h2 className="cond">Nothing ranked yet</h2>
-          <p>
-            Play a round of ten picks and your ranking, taste profile and suggestions show up here.
-          </p>
-          <Link className="btn primary" href={fries.home}>
-            Start picking
-          </Link>
+          <p>Play a round of ten picks and your ranking and taste profile show up here.</p>
+          {startLinks}
         </section>
       ) : (
         <>
-          {profile.length > 0 && (
-            <section className="me-card">
-              <h2 className="cond">Your order</h2>
-              <div className="me-profile">
-                {profile.map((insight) => (
-                  <div key={insight.label}>
-                    <small>{insight.label}</small>
-                    <b className="cond">{insight.value}</b>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {city && mine.length > 0 && (
-            <section className="me-card">
-              <h2 className="cond">Try next in {city.short}</h2>
-              {suggestions.length ? (
-                <ul className="me-try">
-                  {suggestions.map(({ item, reason }) => (
-                    <li key={item.id}>
-                      <Disc category={fries} item={item} />
-                      <div>
-                        <Link href={itemPath(fries, item)}>
-                          <b>{item.name}</b>
-                        </Link>
-                        <small>
-                          {item.place?.neighborhood} · {item.kind}
-                        </small>
-                        <p>{reason}</p>
-                        <span className="me-try-acts">
-                          <a href={directionsUrl(item)} target="_blank" rel="noopener">
-                            Directions
-                          </a>
-                          <button type="button" onClick={() => markBeen(item)}>
-                            I&apos;ve had it
-                          </button>
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="me-note">
-                  You&apos;ve had every spot on the {city.name} board. Suggest one we&apos;re
-                  missing on the <Link href={cityPath(fries, city)}>{city.short} board</Link>.
-                </p>
+          {ranked.map(({ category, ranking }) => (
+            <MyCategory
+              key={category.key}
+              category={category}
+              ranking={ranking}
+              crowd={crowd[category.key]}
+            >
+              {category.key === 'fries' && city && (
+                <div className="me-extra">
+                  <h3 className="cond">Try next in {city.short}</h3>
+                  <TryNext
+                    city={city}
+                    top={ranking.slice(0, SHARE_SIZE).map((entry) => entry.item)}
+                    been={been}
+                    onBeen={markBeen}
+                  />
+                </div>
               )}
-              <p className="me-note">
-                Picked from your top fries: cut, crunch, spice and toppings.
-              </p>
-            </section>
-          )}
-
-          {shown.map((category) => {
-            const ranking = rankings[category.key]
-            if (!ranking.length) return null
-            return (
-              <section key={category.key} className="me-card">
-                <h2 className="cond">Your {category.many}, ranked</h2>
-                <ol className="me-rank">
-                  {ranking.map((entry, i) => (
-                    <li key={entry.id}>
-                      <span className="n cond">{i + 1}</span>
-                      <Link href={itemPath(category, entry.item)}>{entry.item.name}</Link>
-                      <small>
-                        {entry.wins}–{entry.losses} · {crowd[category.key]?.[entry.id] ?? 'Crowd –'}
-                      </small>
-                    </li>
-                  ))}
-                </ol>
-                {category.key === 'fries' && top.length === 5 && (
-                  <div className="row-actions">
-                    <ShareImageButton
-                      className="btn primary"
-                      label="Share as image"
-                      path={sharePath(
-                        fries,
-                        top.map((item) => item.id)
-                      )}
-                      text={`My top 5 ${fries.many}. What's yours? fryranker.com`}
-                      filename={`my-${fries.one}-order.png`}
-                    />
-                    <ShareButton
-                      className="btn"
-                      label="Share link"
-                      path={sharePath(
-                        fries,
-                        top.map((item) => item.id)
-                      )}
-                      title={`My top 5 ${fries.many}`}
-                      text={`My top 5 ${fries.many}: ${list(top.map((item) => item.name))}. What's yours?`}
-                    />
-                  </div>
-                )}
-              </section>
-            )
-          })}
+            </MyCategory>
+          ))}
+          {startLinks}
         </>
       )}
 
       {city && tried.length > 0 && (
-        <section className="me-card">
-          <h2 className="cond">Spots you&apos;ve had</h2>
-          <p className="me-note">{list(tried.map((item) => item.name))}.</p>
+        <p className="me-note me-had">
+          {city.short} spots you&apos;ve had: {list(tried.map((item) => item.name))}.{' '}
           <Link href={cityPath(fries, city)}>Edit on the {city.short} board</Link>
-        </section>
+        </p>
       )}
     </div>
+  )
+}
+
+type CategoryProps = {
+  category: Category
+  ranking: Ranking
+  crowd: Record<number, string> | undefined
+  children?: ReactNode
+}
+
+function MyCategory({ category, ranking, crowd, children }: CategoryProps) {
+  const top = ranking.slice(0, SHARE_SIZE).map((entry) => entry.item)
+  const profile = top.length >= 3 ? category.insights(top) : []
+  const path = sharePath(
+    category,
+    top.map((item) => item.id)
+  )
+  const row = (entry: Ranking[number], i: number) => (
+    <li key={entry.id}>
+      <span className="n cond">{i + 1}</span>
+      <Link href={itemPath(category, entry.item)}>{entry.item.name}</Link>
+      <small>
+        {entry.wins}–{entry.losses} · {crowd?.[entry.id] ?? 'Crowd –'}
+      </small>
+    </li>
+  )
+
+  return (
+    <section className="me-card">
+      <h2 className="cond">Your {category.many}</h2>
+      {profile.length > 0 && (
+        <div className="me-profile">
+          {profile.map((insight) => (
+            <div key={insight.label}>
+              <small>{insight.label}</small>
+              <b className="cond">{insight.value}</b>
+            </div>
+          ))}
+        </div>
+      )}
+      <ol className="me-rank">{ranking.slice(0, SHARE_SIZE).map(row)}</ol>
+      {ranking.length > SHARE_SIZE && (
+        <details className="me-more">
+          <summary>See all {ranking.length}</summary>
+          <ol className="me-rank">
+            {ranking.slice(SHARE_SIZE).map((entry, i) => row(entry, i + SHARE_SIZE))}
+          </ol>
+        </details>
+      )}
+      {top.length === SHARE_SIZE && (
+        <div className="row-actions">
+          <ShareImageButton
+            className="btn primary"
+            label="Share as image"
+            path={path}
+            text={`My top 5 ${category.many}. What's yours? fryranker.com`}
+            filename={`my-${category.one}-order.png`}
+          />
+          <ShareButton
+            className="btn"
+            label="Share link"
+            path={path}
+            title={`My top 5 ${category.many}`}
+            text={`My top 5 ${category.many}: ${list(top.map((item) => item.name))}. What's yours?`}
+          />
+        </div>
+      )}
+      {children}
+    </section>
+  )
+}
+
+type TryNextProps = {
+  city: City
+  top: Item[]
+  been: Set<number>
+  onBeen: (item: Item) => void
+}
+
+function TryNext({ city, top, been, onBeen }: TryNextProps) {
+  const fries = categories.fries
+  const suggestions = suggestSpots(
+    top,
+    localsIn(fries, city.key).filter((item) => !been.has(item.id))
+  )
+  if (!suggestions.length) {
+    return (
+      <p className="me-note">
+        You&apos;ve had every spot on the {city.name} board. Suggest one we&apos;re missing on the{' '}
+        <Link href={cityPath(fries, city)}>{city.short} board</Link>.
+      </p>
+    )
+  }
+  return (
+    <ul className="me-try">
+      {suggestions.map(({ item, reason }) => (
+        <li key={item.id}>
+          <Disc category={fries} item={item} />
+          <div>
+            <Link href={itemPath(fries, item)}>
+              <b>{item.name}</b>
+            </Link>
+            <small>
+              {item.place?.neighborhood} · {item.kind}
+            </small>
+            <p>{reason}</p>
+            <span className="me-try-acts">
+              <a href={directionsUrl(item)} target="_blank" rel="noopener">
+                Directions
+              </a>
+              <button type="button" onClick={() => onBeen(item)}>
+                I&apos;ve had it
+              </button>
+            </span>
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }

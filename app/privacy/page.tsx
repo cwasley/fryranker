@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 }
 
 /** Shown in a Contact section once there is a public address. */
-const CONTACT_EMAIL: string | undefined = undefined
+const CONTACT_EMAIL: string | undefined = 'hello@fryranker.com'
 
 const pairs = list(
   categoryList.map((c) => `two ${c.many}`),
