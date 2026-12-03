@@ -6,7 +6,7 @@ import Disc from '@/components/Disc'
 import Name from '@/components/Name'
 import { findItem, getCategory, itemPath, matchupPath } from '@/lib/categories'
 import { sameBoard } from '@/lib/items'
-import { source, split } from '@/lib/reveal'
+import { source, split, type Split } from '@/lib/reveal'
 import {
   getMatchups,
   getStandings,
@@ -15,7 +15,7 @@ import {
   scopeOf,
   type Ranked,
 } from '@/lib/standings'
-import { formatCount } from '@/lib/text'
+import { formatCount, longestWord } from '@/lib/text'
 import { social } from '@/lib/metadata'
 
 export const revalidate = 3600
@@ -49,12 +49,13 @@ async function load(params: Params) {
     left,
     right,
     canonical,
-    split: split(left.score, right.score, wins, losses),
+    split: split(left, right, wins, losses),
   }
 }
 
-function headline(left: Ranked, right: Ranked, pct: number, direct: boolean, totalVotes: number) {
-  if (!totalVotes) return `No votes yet: ${left.name} and ${right.name} start even.`
+function headline(left: Ranked, right: Ranked, { pct, direct, known, fresh }: Split) {
+  if (fresh) return `No votes yet: ${left.name} and ${right.name} start even.`
+  if (!known) return `${left.name} and ${right.name} are dead even so far.`
   const leader = pct >= 50 ? left : right
   const share = Math.max(pct, 100 - pct)
   const other = leader === left ? right.name : left.name
@@ -66,8 +67,8 @@ function headline(left: Ranked, right: Ranked, pct: number, direct: boolean, tot
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { category, standings, left, right, canonical, split: s } = await load(params)
   const title = `${category.matchupTitle(left, right)}: Which Is Better?`
-  const lead = headline(left, right, s.pct, s.direct, standings.totalVotes)
-  const description = standings.totalVotes
+  const lead = headline(left, right, s)
+  const description = !s.fresh
     ? `${lead} Based on ${formatCount(s.direct ? s.votes : standings.totalVotes)} votes on FryRanker, where ${left.name} is ${rankLabel(left)} and ${right.name} is ${rankLabel(right)}.`
     : `${lead} Pick one on FryRanker to start the ${category.plural} rankings.`
   return {
@@ -98,12 +99,16 @@ export default async function MatchupPage({ params }: { params: Params }) {
   const side = (item: Ranked, pct: number) => (
     <Link className="vs-side" href={itemPath(category, item)}>
       <Disc category={category} item={item} />
-      <span className="nm cond">
+      <span
+        className="nm cond"
+        style={{ '--chars': longestWord(item.name) } as React.CSSProperties}
+      >
         <Name text={item.name} />
       </span>
-      <span className="pc cond">{pct}%</span>
+      {s.known && <span className="pc cond">{pct}%</span>}
     </Link>
   )
+  const bothNew = left.isNew && right.isNew
 
   return (
     <main className="page">
@@ -115,7 +120,7 @@ export default async function MatchupPage({ params }: { params: Params }) {
         ]}
       />
       <header className="vs-head">
-        <p className="kicker">{headline(left, right, s.pct, s.direct, standings.totalVotes)}</p>
+        <p className="kicker">{headline(left, right, s)}</p>
         <h1 className="cond">
           <Name text={left.name} /> <em>vs</em> <Name text={right.name} />
         </h1>
@@ -130,15 +135,22 @@ export default async function MatchupPage({ params }: { params: Params }) {
       </div>
 
       <div className="split">
-        <div className="bar">
-          <b style={{ width: `${s.pct}%` }} />
-        </div>
+        {s.known && (
+          <div className="bar">
+            <b style={{ width: `${s.pct}%` }} />
+          </div>
+        )}
         <p>{source(s, standings.totalVotes)}</p>
       </div>
 
       <div className="tape">
-        {row('Rank', rankLabel(left), rankLabel(right), left.rank < right.rank)}
-        {row('Points', String(left.score), String(right.score), left.score > right.score)}
+        {row('Rank', rankLabel(left), rankLabel(right), bothNew ? null : left.rank < right.rank)}
+        {row(
+          'Points',
+          String(left.score),
+          String(right.score),
+          left.score === right.score ? null : left.score > right.score
+        )}
         {row('Votes', formatCount(left.battles), formatCount(right.battles), null)}
         {row(category.kindLabel, left.kind, right.kind, null)}
       </div>

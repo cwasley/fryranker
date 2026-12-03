@@ -43,7 +43,7 @@ export function itemFaq({
     return [
       {
         q: `${g.are} ${ranked.fullName} good?`,
-        a: `Too early to say. ${ranked.fullName} ${g.are.toLowerCase()} new to the board with ${votes(ranked.battles)} so far, and ${g.get} a rank after ${NEW_UNTIL}.`,
+        a: `Too early to say. ${ranked.fullName} ${g.are.toLowerCase()} new to the board with ${ranked.battles ? `${votes(ranked.battles)} so far` : 'no votes yet'}, and ${g.get} a rank after ${NEW_UNTIL}.`,
       },
     ]
   }
@@ -59,7 +59,7 @@ export function itemFaq({
 
   const compare = (other: Ranked): FaqEntry => {
     const { wins, losses } = record(other)
-    const s = split(ranked.score, other.score, wins, losses)
+    const s = split(ranked, other, wins, losses)
     const answer = s.pct > 55 ? 'Yes.' : s.pct < 45 ? 'No.' : "It's close."
     const detail = s.direct
       ? `${s.pct}% of the ${formatCount(s.votes)} people who voted on this exact matchup picked ${ranked.name}.`

@@ -62,6 +62,13 @@ export default async function CityPage({ params }: { params: Params }) {
   const matchups = await getMatchups(category)
   const moves = await getMovement(category, standings.items)
   const path = cityPath(category, city)
+  const podium = locals.slice(0, 3).filter((item) => !item.isNew).length
+  const pins = [
+    '',
+    'The bigger pin is the top spot. ',
+    'Bigger pins are the top two. ',
+    'Bigger pins are the top three. ',
+  ]
 
   return (
     <main className="page">
@@ -109,7 +116,7 @@ export default async function CityPage({ params }: { params: Params }) {
         <h2 id="map-title" className="cond">
           The {city.short} fry map
         </h2>
-        <p>Bigger pins are the top three. Tap a pin to vote or get directions.</p>
+        <p>{pins[podium]}Tap a pin to vote or get directions.</p>
         <FryMap
           center={{ lat: city.lat, lng: city.lng }}
           beenKey={visitorKeys(category).been}

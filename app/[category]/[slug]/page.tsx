@@ -76,7 +76,7 @@ export default async function ItemPage({ params }: PageProps<'/[category]/[slug]
     .filter((other) => other.id !== ranked.id)
     .map((other) => {
       const { wins, losses } = matchups.record(ranked.id, other.id)
-      return { other, split: split(ranked.score, other.score, wins, losses) }
+      return { other, split: split(ranked, other, wins, losses) }
     })
   const favored = opponents.filter((o) => !o.other.isNew && o.split.pct > 50).length
   const above = standings.items[ranked.rank - 2]
@@ -138,8 +138,8 @@ export default async function ItemPage({ params }: PageProps<'/[category]/[slug]
               <small>Points</small>
             </div>
             <div className="price">
-              <b className="cond">{formatCount(ranked.battles)}</b>
-              <small>Votes</small>
+              <b className="cond">{ranked.battles ? formatCount(ranked.battles) : 'None'}</b>
+              <small>{ranked.battles ? 'Votes' : 'Votes yet'}</small>
             </div>
           </div>
 
@@ -212,8 +212,10 @@ export default async function ItemPage({ params }: PageProps<'/[category]/[slug]
             Head to head
           </h2>
           <p>
-            How often {ranked.name} wins each matchup, based on all the votes. A pair switches to
-            its own direct votes once it has {DIRECT_VOTES}.
+            {ranked.battles
+              ? `How often ${ranked.name} wins each matchup, based on all the votes.`
+              : `${ranked.name} has no votes yet, so these odds come only from how the others have done.`}{' '}
+            A pair switches to its own direct votes once it has {DIRECT_VOTES}.
           </p>
           <ol>
             {opponents.map(({ other, split: s }) => (
@@ -225,13 +227,18 @@ export default async function ItemPage({ params }: PageProps<'/[category]/[slug]
                       vs {other.name}
                       <small>{rankLabel(other)}</small>
                     </span>
-                    <span className="meter">
-                      <i style={{ width: `${s.pct}%` }} />
-                    </span>
+                    <span className="meter">{s.known && <i style={{ width: `${s.pct}%` }} />}</span>
                   </span>
-                  <b className="cond">
-                    {s.pct}%<small>{s.direct ? `${s.votes} votes` : 'wins'}</small>
-                  </b>
+                  {s.known ? (
+                    <b className="cond">
+                      {s.pct}%<small>{s.direct ? `${s.votes} votes` : 'wins'}</small>
+                    </b>
+                  ) : (
+                    <b className="cond">
+                      Even
+                      <small>{ranked.battles && !s.fresh ? 'so far' : 'no votes'}</small>
+                    </b>
+                  )}
                 </Link>
               </li>
             ))}

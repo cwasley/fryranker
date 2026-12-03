@@ -21,7 +21,7 @@ import Disc from './Disc'
 import ShareButton, { ShareImageButton } from './ShareButton'
 
 type Props = {
-  /** Where the crowd ranks each item, by category: "#4", "New", "#3 in LA". */
+  /** Where the crowd ranks each item, by category: "Crowd #4", "New on the board", "Crowd #3 in LA". */
   crowd: Record<string, Record<number, string>>
 }
 
@@ -194,7 +194,7 @@ export default function MyFries({ crowd }: Props) {
                       <span className="n cond">{i + 1}</span>
                       <Link href={itemPath(category, entry.item)}>{entry.item.name}</Link>
                       <small>
-                        {entry.wins}–{entry.losses} · Crowd {crowd[category.key]?.[entry.id] ?? '–'}
+                        {entry.wins}–{entry.losses} · {crowd[category.key]?.[entry.id] ?? 'Crowd –'}
                       </small>
                     </li>
                   ))}

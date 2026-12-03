@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   categories,
   citiesFor,
@@ -40,25 +40,51 @@ const RATE_LIMIT_MS = 60_000
 
 type Pair = [number, number]
 type Pick = { winner: Item; loser: Item; split: Split }
+/** What this round has served so far: each pair, and how often each item came up. */
+type Served = { pairs: Set<string>; counts: Map<number, number> }
+
+const pairKey = (a: number, b: number) => (a < b ? `${a}:${b}` : `${b}:${a}`)
+const emptyRound = (): Served => ({ pairs: new Set(), counts: new Map() })
+
+/** A random item among those this round has served least. */
+function leastServed(items: Item[], served: Served) {
+  const count = (item: Item) => served.counts.get(item.id) ?? 0
+  const fewest = Math.min(...items.map(count))
+  const pool = items.filter((item) => count(item) === fewest)
+  return pool[Math.floor(Math.random() * pool.length)].id
+}
 
 /**
  * A random pair from the pool, leaving out anything the visitor hasn't tried (unless that leaves
- * too few). `include` pins one side. On a city board, with nothing pinned, one side is always a
- * local spot.
+ * too few). Within a round, it favors items that have come up least and skips pairs already
+ * served, when there's anything else left. `include` pins one side. On a city board, with nothing
+ * pinned, one side is always a local spot.
  */
-function randomPair(pool: Item[], skip: Set<number>, cityBoard: boolean, include?: number): Pair {
+function randomPair(
+  pool: Item[],
+  skip: Set<number>,
+  cityBoard: boolean,
+  served: Served,
+  include?: number
+): Pair {
   const tried = pool.filter((item) => !skip.has(item.id))
   const usable = tried.length >= 2 ? tried : pool
-  const any = (items: Item[]) => items[Math.floor(Math.random() * items.length)].id
   const locals = usable.filter(isLocal)
-  const first = include ?? (cityBoard && locals.length ? any(locals) : any(usable))
+  const first = include ?? leastServed(cityBoard && locals.length ? locals : usable, served)
   const others = usable.filter((item) => item.id !== first)
-  const second = any(others.length ? others : pool.filter((item) => item.id !== first))
+  const rivals = others.length ? others : pool.filter((item) => item.id !== first)
+  const unserved = rivals.filter((item) => !served.pairs.has(pairKey(first, item.id)))
+  const second = leastServed(unserved.length ? unserved : rivals, served)
   return Math.random() < 0.5 ? [first, second] : [second, first]
 }
 
 /** `?a=slug&b=slug` starts on that matchup; `?with=slug` starts with that item. */
-function pairFromUrl(pool: Item[], skip: Set<number>, cityBoard: boolean): Pair | undefined {
+function pairFromUrl(
+  pool: Item[],
+  skip: Set<number>,
+  cityBoard: boolean,
+  served: Served
+): Pair | undefined {
   const params = new URLSearchParams(window.location.search)
   const find = (slug: string | null) => pool.find((item) => item.slug === slug)?.id
   const a = find(params.get('a'))
@@ -67,7 +93,7 @@ function pairFromUrl(pool: Item[], skip: Set<number>, cityBoard: boolean): Pair 
   if (a === undefined && b === undefined && only === undefined) return undefined
   window.history.replaceState(null, '', window.location.pathname)
   if (a !== undefined && b !== undefined && a !== b) return [a, b]
-  return randomPair(pool, skip, cityBoard, a ?? b ?? only)
+  return randomPair(pool, skip, cityBoard, served, a ?? b ?? only)
 }
 
 /**
@@ -211,6 +237,13 @@ export default function Ranker({
   const [checklistOpen, setChecklistOpen] = useState(false)
   const [standings, setStandings] = useState(initial)
   const [pair, setPair] = useState<Pair | null>(null)
+  const served = useRef<Served>(emptyRound())
+  const serve = (next: Pair) => {
+    const { pairs, counts } = served.current
+    pairs.add(pairKey(...next))
+    for (const id of next) counts.set(id, (counts.get(id) ?? 0) + 1)
+    setPair(next)
+  }
   const [picked, setPicked] = useState<{ index: 0 | 1; split: Split } | null>(null)
   const [round, setRound] = useState<{ n: number; picks: Pick[] }>({ n: 1, picks: [] })
   const [cast, setCast] = useState(0)
@@ -236,8 +269,10 @@ export default function Ranker({
     // The first matchup is random, so it can only be picked after hydration, and after the
     // visitor's spots are read so it never shows one they've ruled out.
     if (!spots.ready) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPair(pairFromUrl(initial, skip, cityBoard) ?? randomPair(initial, skip, cityBoard))
+    serve(
+      pairFromUrl(initial, skip, cityBoard, served.current) ??
+        randomPair(initial, skip, cityBoard, served.current)
+    )
     // Only on load: later pairs come from next().
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category, spots.ready])
@@ -266,7 +301,7 @@ export default function Ranker({
     )
     refocus.current = focused === -1 ? null : focused
     setPicked(null)
-    setPair(randomPair(initial, without, cityBoard))
+    serve(randomPair(initial, without, cityBoard, served.current))
   }
 
   useEffect(() => {
@@ -295,7 +330,7 @@ export default function Ranker({
     if (!winner || !loser) return
 
     const [wins, losses] = records.get(`${winner.id}:${loser.id}`) ?? [0, 0]
-    const result = split(winner.score, loser.score, wins, losses)
+    const result = split(winner, loser, wins, losses)
     setPicked({ index, split: result })
     setRound((r) => ({ ...r, picks: [...r.picks, { winner, loser, split: result }] }))
     setCast((n) => n + 1)
@@ -364,10 +399,12 @@ export default function Ranker({
           .flatMap((entry) => byId.get(entry.id) ?? [])
           .slice(0, 5)}
         onAgain={() => {
+          served.current = emptyRound()
           setRound((r) => ({ n: r.n + 1, picks: [] }))
           next()
         }}
         onReset={() => {
+          served.current = emptyRound()
           reset()
           spots.clear()
           setRound({ n: 1, picks: [] })
@@ -413,7 +450,8 @@ export default function Ranker({
         >
           {Array.from({ length: ROUND }, (_, i) => {
             const p = round.picks[i]
-            return <i key={i} className={p ? (isHotTake(p.split) ? 'hot' : 'agree') : ''} />
+            const state = !p ? '' : !p.split.known ? 'even' : isHotTake(p.split) ? 'hot' : 'agree'
+            return <i key={i} className={state} />
           })}
         </div>
       </div>
@@ -446,13 +484,8 @@ export default function Ranker({
             >
               <span className="plate">{rankLabel(item)}</span>
               <Disc category={category} item={item} />
-              <span>
-                <span
-                  className="name cond"
-                  style={{ '--chars': longestWord(item.name) } as React.CSSProperties}
-                >
-                  <Name text={item.name} />
-                </span>
+              <span className="copy">
+                <ChoiceName name={item.name} struck={picked !== null && picked.index !== index} />
                 <span className="kind-tag">{item.kind}</span>
                 <span className="tags">{item.tags.slice(0, 3).join(' · ')}</span>
               </span>
@@ -466,9 +499,11 @@ export default function Ranker({
                   >
                     <path vectorEffect="non-scaling-stroke" d={SQUIGGLE} />
                   </svg>
-                  <span className={`badge cond${isHotTake(picked.split) ? '' : ' agree'}`}>
-                    {badge(picked.split)}
-                  </span>
+                  {badge(picked.split) && (
+                    <span className={`badge cond${isHotTake(picked.split) ? '' : ' agree'}`}>
+                      {badge(picked.split)}
+                    </span>
+                  )}
                 </>
               )}
             </button>
@@ -482,19 +517,23 @@ export default function Ranker({
       <div className="split" role="status">
         {picked && pickedItem && current[0] && current[1] && (
           <>
-            <div className="bar">
-              <b style={{ width: `${leftPct}%` }} />
-            </div>
+            {picked.split.known && (
+              <div className="bar">
+                <b style={{ width: `${leftPct}%` }} />
+              </div>
+            )}
             <p>
               {verdict(picked.split, pickedItem.name)}
-              <span className="counts">
-                <span>
-                  {current[0].name} {leftPct}%
+              {picked.split.known && (
+                <span className="counts">
+                  <span>
+                    {current[0].name} {leftPct}%
+                  </span>
+                  <span>
+                    {100 - leftPct}% {current[1].name}
+                  </span>
                 </span>
-                <span>
-                  {100 - leftPct}% {current[1].name}
-                </span>
-              </span>
+              )}
             </p>
           </>
         )}
@@ -533,6 +572,55 @@ export default function Ranker({
         </button>
       </div>
     </div>
+  )
+}
+
+type Line = { left: number; top: number; width: number }
+
+/**
+ * A choice's name. Struck, it gets one ketchup line per line of text: a single line drawn over
+ * the whole name would cross only one line of a name that wraps.
+ */
+function ChoiceName({ name, struck }: { name: string; struck: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [lines, setLines] = useState<Line[]>([])
+  useLayoutEffect(() => {
+    const el = ref.current
+    const box = el?.parentElement?.getBoundingClientRect()
+    // Where the name wraps is only known once it's laid out.
+    setLines(
+      struck && el && box
+        ? Array.from(el.getClientRects(), (r) => ({
+            left: r.left - box.left,
+            top: r.top - box.top + r.height * 0.52,
+            width: r.width,
+          }))
+        : []
+    )
+  }, [struck, name])
+  return (
+    <>
+      <span
+        ref={ref}
+        className="name cond"
+        style={{ '--chars': longestWord(name) } as React.CSSProperties}
+      >
+        <Name text={name} />
+      </span>
+      {lines.map((line, i) => (
+        <i
+          key={i}
+          className="strike"
+          aria-hidden
+          style={{
+            left: line.left,
+            top: line.top,
+            width: line.width,
+            animationDelay: `${0.15 + i * 0.12}s`,
+          }}
+        />
+      ))}
+    </>
   )
 }
 
@@ -603,8 +691,9 @@ type ReceiptProps = {
 }
 
 function Receipt({ category, round, top, onAgain, onReset }: ReceiptProps) {
-  const agreed = round.picks.filter((p) => !isHotTake(p.split)).length
-  const hottest = [...round.picks].sort((a, b) => a.split.pct - b.split.pct)[0]
+  const known = round.picks.filter((p) => p.split.known)
+  const hot = known.filter((p) => isHotTake(p.split)).length
+  const hottest = [...known].sort((a, b) => a.split.pct - b.split.pct)[0]
   const profile = category
     .insights(top)
     .slice(0, 2)
@@ -628,25 +717,38 @@ function Receipt({ category, round, top, onAgain, onReset }: ReceiptProps) {
         </div>
         <div className="line">
           <span>Sided with the crowd</span>
-          <span>{agreed}</span>
+          <span>{known.length - hot}</span>
         </div>
         <div className="line">
           <span>Hot takes</span>
-          <span>{round.picks.length - agreed}</span>
+          <span>{hot}</span>
         </div>
-        <hr />
-        {hottest && (
-          <p className="hot">
-            {isHotTake(hottest.split) ? 'Hottest take' : 'Boldest pick'}: {hottest.winner.name} over{' '}
-            {hottest.loser.name}.{' '}
-            {hottest.split.direct
-              ? `${hottest.split.pct}% of voters agree.`
-              : `The rankings give it ${hottest.split.pct}%.`}
-          </p>
+        {known.length < round.picks.length && (
+          <div className="line">
+            <span>No crowd to side with yet</span>
+            <span>{round.picks.length - known.length}</span>
+          </div>
         )}
         <hr />
+        {hottest && (
+          <>
+            <p className="hot">
+              {isHotTake(hottest.split) ? 'Hottest take' : 'Boldest pick'}: {hottest.winner.name}{' '}
+              over {hottest.loser.name}.{' '}
+              {hottest.split.direct
+                ? `${hottest.split.pct}% of voters agree.`
+                : `The rankings give it ${hottest.split.pct}%.`}
+            </p>
+            <hr />
+          </>
+        )}
         <p className="profile">
-          Your order<b>{profile.join(' · ')}</b>
+          Your order
+          <b>
+            {profile.map((value) => (
+              <span key={value}>{value}</span>
+            ))}
+          </b>
         </p>
         <hr />
         <div className="line">

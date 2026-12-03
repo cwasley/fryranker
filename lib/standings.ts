@@ -8,7 +8,7 @@ import type { Item } from './items'
 import { NEW_UNTIL, type MatchupRow, type Ranked } from './rank'
 
 // Client-safe pieces live in `lib/rank.ts` so the ranker doesn't bundle this server module.
-export { NEW_UNTIL, rankLabel, type MatchupRow, type Ranked } from './rank'
+export { crowdLabel, NEW_UNTIL, rankLabel, type MatchupRow, type Ranked } from './rank'
 
 export type Standings = {
   /** Established items by points, then new spots by points. */

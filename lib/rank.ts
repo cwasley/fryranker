@@ -19,5 +19,11 @@ export const NEW_UNTIL = 15
 /** "#4", or "New" for a spot still being ranked. */
 export const rankLabel = (item: Ranked) => (item.isNew ? 'New' : `#${item.rank}`)
 
+/** Where the crowd puts an item: "Crowd #4", "Crowd #3 in LA", "New on the board", "New in LA". */
+export const crowdLabel = (item: Ranked, city?: string) =>
+  item.isNew
+    ? `New ${city ? `in ${city}` : 'on the board'}`
+    : `Crowd #${item.rank}${city ? ` in ${city}` : ''}`
+
 /** Compact `[a, b, aWins, bWins]` rows for the client, which looks up splits as people vote. */
 export type MatchupRow = [number, number, number, number]

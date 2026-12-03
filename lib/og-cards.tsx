@@ -93,7 +93,7 @@ export async function matchupCard(category: Category, a: Item, b: Item) {
   const left = items.find((entry) => entry.id === a.id)!
   const right = items.find((entry) => entry.id === b.id)!
   const { wins, losses } = matchups.record(left.id, right.id)
-  const s = split(left.score, right.score, wins, losses)
+  const s = split(left, right, wins, losses)
   const side = (item: Item, pct: number) => (
     <div
       style={{
@@ -106,7 +106,11 @@ export async function matchupCard(category: Category, a: Item, b: Item) {
     >
       <Disc category={category} item={item} size={210} />
       <div style={cond(item.name.length > 12 ? 58 : 74, { textAlign: 'center' })}>{item.name}</div>
-      <div style={cond(56, { color: pct >= 50 ? C.red : C.soft })}>{pct}%</div>
+      {s.known ? (
+        <div style={cond(56, { color: pct >= 50 ? C.red : C.soft })}>{pct}%</div>
+      ) : (
+        <div style={cond(44, { color: C.soft })}>{s.fresh ? 'No votes yet' : 'Dead even'}</div>
+      )}
     </div>
   )
   return ogCard(

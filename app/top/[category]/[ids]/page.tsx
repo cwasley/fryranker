@@ -5,7 +5,7 @@ import Barcode from '@/components/Barcode'
 import { getCategory, itemPath } from '@/lib/categories'
 import { sameBoard } from '@/lib/items'
 import { parseShare } from '@/lib/share'
-import { getStandings, rankLabel, scopeOf } from '@/lib/standings'
+import { crowdLabel, getStandings, scopeOf } from '@/lib/standings'
 import { list } from '@/lib/text'
 import { social } from '@/lib/metadata'
 
@@ -44,7 +44,7 @@ export default async function SharePage({ params }: { params: Params }) {
   const boards = await Promise.all(picks.map((item) => getStandings(category, item.city ?? city)))
   const crowdRank = (index: number) => {
     const entry = boards[index].items.find((other) => other.id === picks[index].id)
-    return entry ? rankLabel(entry) : ''
+    return entry ? crowdLabel(entry) : ''
   }
 
   return (
@@ -65,7 +65,7 @@ export default async function SharePage({ params }: { params: Params }) {
           {picks.map((item, index) => (
             <li key={item.id}>
               <Link href={itemPath(category, item)}>{item.name}</Link>
-              <span className="crowd-rank">Crowd {crowdRank(index)}</span>
+              <span className="crowd-rank">{crowdRank(index)}</span>
             </li>
           ))}
         </ol>

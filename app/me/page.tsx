@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import MyFries from '@/components/MyFries'
 import { categoryList, citiesFor } from '@/lib/categories'
-import { getStandings, rankLabel } from '@/lib/standings'
+import { crowdLabel, getStandings } from '@/lib/standings'
 
 export const revalidate = 600
 
@@ -20,10 +20,10 @@ export default async function MePage() {
   const crowd: Record<string, Record<number, string>> = {}
   for (const category of categoryList) {
     const labels: Record<number, string> = {}
-    for (const item of (await getStandings(category)).items) labels[item.id] = rankLabel(item)
+    for (const item of (await getStandings(category)).items) labels[item.id] = crowdLabel(item)
     for (const city of citiesFor(category)) {
       for (const item of (await getStandings(category, city.key)).items) {
-        if (item.city) labels[item.id] = `${rankLabel(item)} in ${city.short}`
+        if (item.city) labels[item.id] = crowdLabel(item, city.short)
       }
     }
     crowd[category.key] = labels

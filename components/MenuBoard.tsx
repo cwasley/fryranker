@@ -60,7 +60,7 @@ export default function MenuBoard({
                 <small>pts</small>
               </span>
               <span className="k">
-                {item.kind} · {votes(item.battles)}
+                {item.kind} · {item.battles ? votes(item.battles) : 'No votes yet'}
               </span>
             </Link>
           </li>

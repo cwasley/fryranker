@@ -8,7 +8,7 @@ export const burgers: Item[] = [
     fullName: "McDonald's Big Mac",
     kind: "McDonald's",
     build: 'decker',
-    tags: ['Special sauce', 'Middle bun', 'Two patties', 'Iconic'],
+    tags: ['Special sauce', 'Middle bun', 'Two patties', 'Sesame bun'],
     note: 'Two patties, a middle bun and that sauce. The one everyone knows.',
     about:
       "The Big Mac is two all-beef patties, special sauce, lettuce, cheese, pickles and onions on a sesame seed bun, with a third bun slice in the middle. A Pittsburgh franchisee, Jim Delligatti, created it in 1967, and McDonald's put it on menus nationwide the next year.",
@@ -20,7 +20,7 @@ export const burgers: Item[] = [
     fullName: "McDonald's Quarter Pounder with Cheese",
     kind: "McDonald's",
     build: 'single',
-    tags: ['Fresh beef', 'Two slices of cheese', 'Pickles + onions', 'Classic'],
+    tags: ['Fresh beef', 'Two slices of cheese', 'Pickles + onions', 'Ketchup + mustard'],
     note: "The heavier McDonald's: a thick patty and double the cheese.",
     about:
       "McDonald's Quarter Pounder with Cheese is a quarter pound of fresh beef, cooked when it's ordered, with two slices of American cheese, pickles, onions, ketchup and mustard on a sesame seed bun. US restaurants switched its patty from frozen to fresh beef in 2018.",
@@ -32,7 +32,7 @@ export const burgers: Item[] = [
     fullName: 'Burger King Whopper',
     kind: 'Burger King',
     build: 'single',
-    tags: ['Flame-grilled', 'Big + wide', 'Fresh toppings', 'Iconic'],
+    tags: ['Flame-grilled', 'Fresh toppings', 'Pickles + onions', 'Mayo + ketchup'],
     note: 'Flame-grilled and wide. The salad bar of fast food burgers.',
     about:
       "Burger King's Whopper has been on the menu since 1957. It's a flame-grilled beef patty with tomatoes, lettuce, mayonnaise, ketchup, pickles and white onions on a sesame seed bun.",
@@ -44,7 +44,7 @@ export const burgers: Item[] = [
     fullName: "Wendy's Dave's Single",
     kind: "Wendy's",
     build: 'single',
-    tags: ['Square patty', 'Fresh beef', 'Juicy', 'Classic'],
+    tags: ['Square patty', 'Fresh beef', 'American cheese', 'Lettuce + tomato'],
     note: 'Square patty, corners poking out. Fresh beef you can taste.',
     about:
       "Wendy's Dave's Single is a quarter pound of fresh, never frozen beef with American cheese, lettuce, tomato, pickles, ketchup, mayo and onion. It's named for founder Dave Thomas, and the patty is square so its corners stick out past the bun.",
@@ -56,7 +56,7 @@ export const burgers: Item[] = [
     fullName: "Wendy's Baconator",
     kind: "Wendy's",
     build: 'bacon',
-    tags: ['Six strips of bacon', 'Two patties', 'Heavy', 'Meat-first'],
+    tags: ['Six strips of bacon', 'Two patties', 'American cheese', 'Ketchup + mayo'],
     note: 'Two patties, six strips of bacon, no vegetables. Unapologetic.',
     about:
       "Wendy's Baconator stacks two quarter-pound patties with six strips of Applewood smoked bacon, American cheese, ketchup and mayo. It launched in 2007 and skips the lettuce and tomato entirely.",
@@ -68,7 +68,7 @@ export const burgers: Item[] = [
     fullName: 'In-N-Out Double-Double',
     kind: 'In-N-Out',
     build: 'double',
-    tags: ['Two patties', 'Spread', 'Fresh toppings', 'Cult favorite'],
+    tags: ['Two patties', 'Spread', 'Fresh toppings', 'Two slices of cheese'],
     note: 'The West Coast benchmark. Order it Animal Style if you know.',
     about:
       "In-N-Out's Double-Double is two beef patties and two slices of American cheese with lettuce, tomato and the chain's spread, with or without onions, on a toasted bun. Fans order it Animal Style from the not-so-secret menu: mustard-cooked patties, extra spread, pickles and grilled onions.",
@@ -80,7 +80,7 @@ export const burgers: Item[] = [
     fullName: 'Five Guys Cheeseburger',
     kind: 'Five Guys',
     build: 'double',
-    tags: ['Two patties', 'Free toppings', 'Hand-formed', 'Messy'],
+    tags: ['Two patties', 'Free toppings', 'Hand-formed', 'American cheese'],
     note: 'Two patties and every topping you want, free. Bring napkins.',
     about:
       'A Five Guys Cheeseburger comes with two hand-formed beef patties and American cheese, cooked well-done on a toasted bun. Every topping is free, so no two orders look alike. The Little Cheeseburger has one patty.',
@@ -92,7 +92,7 @@ export const burgers: Item[] = [
     fullName: 'Shake Shack ShackBurger',
     kind: 'Shake Shack',
     build: 'smash',
-    tags: ['Smashed patty', 'ShackSauce', 'Potato bun', 'Premium'],
+    tags: ['Smashed patty', 'ShackSauce', 'Potato bun', 'Lettuce + tomato'],
     note: 'Crusty smashed patty, soft potato bun, ShackSauce. Tidy and rich.',
     about:
       "The ShackBurger is Shake Shack's signature cheeseburger: a smashed Angus beef patty with American cheese, lettuce, tomato and ShackSauce on a toasted potato bun. Shake Shack started as a hot dog cart in New York's Madison Square Park in 2001.",
@@ -104,7 +104,7 @@ export const burgers: Item[] = [
     fullName: 'Whataburger',
     kind: 'Whataburger',
     build: 'single',
-    tags: ['Five-inch bun', 'Mustard', 'Two-handed', 'Texas classic'],
+    tags: ['Five-inch bun', 'Mustard', 'Diced onions', 'Pickles + tomato'],
     note: 'Big bun, mustard, diced onions. Texas will tell you it is the best.',
     about:
       "The Whataburger is the chain's namesake: a quarter-pound beef patty with mustard, lettuce, tomatoes, pickles and diced onions on a toasted five-inch bun. Harmon Dobson opened the first Whataburger in Corpus Christi, Texas, in 1950, wanting a burger so big it took two hands to hold.",
@@ -116,7 +116,7 @@ export const burgers: Item[] = [
     fullName: "Culver's ButterBurger Cheese",
     kind: "Culver's",
     build: 'single',
-    tags: ['Buttered bun', 'Seared edges', 'Fresh beef', 'Midwest'],
+    tags: ['Buttered bun', 'Seared edges', 'Fresh beef', 'Cheese'],
     note: 'Seared to order on a buttered, toasted bun. Midwest comfort.',
     about:
       "Culver's ButterBurger is fresh, never frozen beef, seared when it's ordered and served on a lightly buttered, toasted bun: the butter is in the bun, not the burger. The Culver family opened the first restaurant in Sauk City, Wisconsin, in 1984.",
@@ -128,7 +128,7 @@ export const burgers: Item[] = [
     fullName: "Steak 'n Shake Original Double 'n Cheese",
     kind: "Steak 'n Shake",
     build: 'smash',
-    tags: ['Steakburger', 'Smashed patties', 'Crisp edges', 'Diner classic'],
+    tags: ['Steakburger', 'Smashed patties', 'Crisp edges', 'Pickles + onions'],
     note: 'Two thin steakburgers with lacy edges. Old-school diner energy.',
     about:
       "Steak 'n Shake's Original Double 'n Cheese is two steakburger patties smashed thin on the grill, with American cheese, pickles and onions. The chain opened in Normal, Illinois, in 1934.",
@@ -152,7 +152,7 @@ export const burgers: Item[] = [
     fullName: 'Jack in the Box Jumbo Jack',
     kind: 'Jack in the Box',
     build: 'single',
-    tags: ['Sesame bun', 'Fresh toppings', 'Late-night', 'Classic'],
+    tags: ['Sesame bun', 'Fresh toppings', 'Pickles + onions', 'Mayo + ketchup'],
     note: "Jack's answer to the Whopper. A solid late-night order.",
     about:
       "The Jumbo Jack is Jack in the Box's signature burger: a beef patty with tomato, lettuce, onions, pickles, mayo and ketchup on a sesame seed bun. Order it with cheese, or as the smaller Jr. Jumbo Jack.",
@@ -176,7 +176,7 @@ export const burgers: Item[] = [
     fullName: 'White Castle Original Slider',
     kind: 'White Castle',
     build: 'slider',
-    tags: ['Steam-grilled', 'Onions', 'Bite-size', 'By the sack'],
+    tags: ['Steam-grilled', 'Onions', 'Square patty', 'Soft bun'],
     note: 'Small, square, steamed over onions. Nobody orders just one.',
     about:
       "White Castle's Original Slider is a small square beef patty steam-grilled on a bed of onions and served on a soft bun. White Castle opened in Wichita, Kansas, in 1921 and is often called the first fast food hamburger chain. People buy them by the sack: 10 or more at a time.",
@@ -200,7 +200,7 @@ export const burgers: Item[] = [
     fullName: "Checkers/Rally's Big Buford",
     kind: "Checkers/Rally's",
     build: 'double',
-    tags: ['Two patties', 'Big value', 'Drive-thru', 'Hefty'],
+    tags: ['Two patties', 'American cheese', 'Lettuce + tomato', 'Pickles + onions'],
     note: 'Two big patties for not much money. Drive-thru heavyweight.',
     about:
       "The Big Buford is Checkers & Rally's double cheeseburger: two large seasoned beef patties and two slices of American cheese with lettuce, tomato, onion, pickles, ketchup, mustard and mayo. The chain says it has nearly twice the beef of a Big Mac.",
@@ -212,7 +212,7 @@ export const burgers: Item[] = [
     fullName: 'The Habit Charburger',
     kind: 'The Habit',
     build: 'single',
-    tags: ['Chargrilled', 'Caramelized onions', 'Fresh beef', 'California'],
+    tags: ['Chargrilled', 'Caramelized onions', 'Pickles', 'Lettuce + tomato'],
     note: 'Chargrilled over an open flame with caramelized onions. Smoky.',
     about:
       'The Habit Burger & Grill chargrills its Charburger over an open flame and tops it with caramelized onions, pickles, lettuce, tomato and mayo on a toasted bun. The first Habit opened in Goleta, California, in 1969.',
@@ -224,7 +224,7 @@ export const burgers: Item[] = [
     fullName: 'A&W Papa Burger',
     kind: 'A&W',
     build: 'double',
-    tags: ['Two patties', 'Papa Sauce', 'Root beer stand', 'Retro'],
+    tags: ['Two patties', 'Papa Sauce', 'American cheese', 'Lettuce + tomato'],
     note: "The head of A&W's burger family, with its own Papa Sauce.",
     about:
       "A&W's Papa Burger is two beef patties with American cheese, lettuce, tomato, onion and pickles, finished with A&W's Papa Sauce on a toasted bun. A&W started as a root beer stand in Lodi, California, in 1919.",

@@ -31,12 +31,11 @@ Re-check these numbers in January, and again before deciding on Fry Madness.
 | 5   | Add the last missing chains       | Content    |    20 |      1 |   60% |    0.5 |   24 |
 | 6   | Daily matchup, curated            | Engagement |    60 |      2 |   30% |    1.5 |   24 |
 | 7   | Compare with a friend             | Sharing    |    20 |      3 |   50% |      2 |   15 |
-| 8   | Two-line strike-through fix       | Design     |     5 |   0.25 |  100% |    0.1 |   13 |
-| 9   | Optional sizzle sound             | Design     |    30 |    0.5 |   40% |    0.5 |   12 |
-| 10  | Most controversial matchups       | Engagement |    30 |      1 |   30% |      1 |    9 |
-| 11  | "Order it" affiliate links        | Money      |    30 |      1 |   20% |      1 |    6 |
-| 12  | Suggest-a-fry form                | Content    |    10 |    0.5 |   50% |    0.5 |    5 |
-| 13  | Taste-profile merch               | Money      |     5 |      2 |   20% |      2 |    1 |
+| 8   | Optional sizzle sound             | Design     |    30 |    0.5 |   40% |    0.5 |   12 |
+| 9   | Most controversial matchups       | Engagement |    30 |      1 |   30% |      1 |    9 |
+| 10  | "Order it" affiliate links        | Money      |    30 |      1 |   20% |      1 |    6 |
+| 11  | Suggest-a-fry form                | Content    |    10 |    0.5 |   50% |    0.5 |    5 |
+| 12  | Taste-profile merch               | Money      |     5 |      2 |   20% |      2 |    1 |
 
 ## Details
 
@@ -47,15 +46,15 @@ Re-check these numbers in January, and again before deciding on Fry Madness.
 5. **Add the last missing chains.** 43 chains now. Confirmed but left out: Red Robin and Buffalo Wild Wings (sit-down), Hwy 55, Burgerville, Runza (small regional), Jollibee (cut unconfirmed). Couldn't confirm: Cook Out, Captain D's, Wienerschnitzel, Slim Chickens. Each one is a data entry, a slug and `yarn db:setup`.
 6. **Daily matchup, curated.** Built, then parked (Nov 2026): a random chain pair a day crowded the ranker and gave little reason to return without reminders. The code stays (`components/DailyMatchup.tsx`, `lib/daily.ts`, `lib/daily-tallies.ts`) but no page uses it. Bring it back as a curated debate (hand-picked rivalries like In-N-Out vs Five Guys, "best 2 a.m. fry"), with a shareable result image and reminders once there's an email list or accounts.
 7. **Compare with a friend.** A link that shows how often two people agree ("You and Max agree 64%"). The highest-impact sharing idea, but it needs a way to carry someone's picks in a link without accounts.
-8. **Two-line strike-through fix.** On "Checkers/Rally's" the ketchup line only crosses the first line. Draw one line per line of text.
-9. **Optional sizzle sound.** A short sound on each pick, off by default.
-10. **Most controversial matchups.** Pairs whose direct votes sit closest to 50/50. Needs far more than 128 votes first.
-11. **"Order it" affiliate links.** "Order on DoorDash / Uber Eats" on fry pages. Check which programs accept a small site and pay per order before building it. At current traffic it would earn close to nothing.
-12. **Suggest-a-fry form.** Lets visitors request chains. The local-spot suggestion form has had no entries yet, so wait for that to get used first.
-13. **Taste-profile merch.** The Merch tab (six placeholder designs with "Want this?" counts) went live Nov 28 and has 0 taps. Leave it up as the test; only make real merch if the counts move.
+8. **Optional sizzle sound.** A short sound on each pick, off by default.
+9. **Most controversial matchups.** Pairs whose direct votes sit closest to 50/50. Needs far more than 128 votes first.
+10. **"Order it" affiliate links.** "Order on DoorDash / Uber Eats" on fry pages. Check which programs accept a small site and pay per order before building it. At current traffic it would earn close to nothing.
+11. **Suggest-a-fry form.** Lets visitors request chains. The local-spot suggestion form has had no entries yet, so wait for that to get used first.
+12. **Taste-profile merch.** The Merch tab (six placeholder designs with "Want this?" counts) went live Nov 28 and has 0 taps. Leave it up as the test; only make real merch if the counts move.
 
 ## Done
 
+- **Strike-through on wrapped names** (Dec 2026): a picked-against name gets one ketchup line per line of text, so "Checkers/Rally's" and three-line burger names are crossed out in full.
 - **BotID on votes** (Dec 2026): every vote route runs Vercel BotID's free basic check inside `recordVote`, on top of the per-visitor and per-IP limits, which a script spread across many IP addresses could get around. Only the vote paths are protected; pages, previews and crawlers are untouched.
 - **Live check and alerts** (Dec 2026, in production since Dec 2): GitHub Actions checks the key pages and their preview images hourly, and the database and vote rate every 3 hours (`/api/health`, behind `HEALTH_CHECK_TOKEN`). A failure opens an issue assigned to Collin, so GitHub emails him. See Monitoring in the README. No new vendor.
 - **Vote data cache** (Dec 2026, in production since Dec 1): pages share one cached read of scores, records, movement and merch counts, which a vote marks stale. The fix for the Nov 30 outage.

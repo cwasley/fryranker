@@ -305,6 +305,10 @@ nav.tabs a[aria-current] {
   background: var(--red);
 }
 
+.dots i.even {
+  background: var(--soft);
+}
+
 .dots i.hot {
   background: var(--mustard);
 }
@@ -377,7 +381,8 @@ nav.tabs a[aria-current] {
   gap: 14px;
   width: 100%;
   min-height: 150px;
-  padding: 16px;
+  /* The top clears the rank plate, so a long name's first line never runs under it. */
+  padding: 28px 16px 16px;
   text-align: left;
   cursor: pointer;
   background: var(--card);
@@ -418,7 +423,8 @@ nav.tabs a[aria-current] {
   cursor: default;
 }
 
-.choice > span:last-of-type {
+.choice .copy {
+  position: relative;
   min-width: 0;
 }
 
@@ -561,13 +567,13 @@ nav.tabs a[aria-current] {
   }
 }
 
-.lost .name::after {
-  content: '';
+.choice .strike {
   position: absolute;
-  left: -4px;
-  right: -4px;
-  top: 52%;
+  z-index: 1;
+  margin: -3.5px 0 0 -4px;
+  padding: 0 4px;
   height: 7px;
+  box-sizing: content-box;
   background: var(--ketchup);
   border-radius: 4px;
   transform: rotate(-3deg) scaleX(0);
@@ -721,6 +727,11 @@ nav.tabs a[aria-current] {
   font-weight: 800;
   font-size: 15px;
   margin: 4px 0 0;
+}
+
+/* One value per line: joined with a dot, they wrap and leave the dot hanging. */
+.receipt .profile b span {
+  display: block;
 }
 
 .receipt .profile b {
@@ -1184,7 +1195,7 @@ nav.tabs a[aria-current] {
 
 .vs-pair {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 8px;
   align-items: center;
 }
@@ -1203,8 +1214,9 @@ nav.tabs a[aria-current] {
   box-shadow: var(--lift);
 }
 
+/* `--chars` is the name's longest word; 100px is the gutters, the "or" and the gaps on a phone. */
 .vs-side .nm {
-  font-size: clamp(22px, 6.4vw, 48px);
+  font-size: min(clamp(22px, 6.4vw, 48px), calc((100vw - 100px) / 2 / (var(--chars, 1) * 0.53)));
   overflow-wrap: break-word;
   max-width: 100%;
 }
@@ -1494,6 +1506,28 @@ footer.foot a {
 
   .note-row {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* A laptop screen: tighter so the pick and its result fit without scrolling. */
+@media (min-width: 760px) and (max-height: 960px) {
+  .ask {
+    font-size: 68px;
+    margin: 14px 0 10px;
+  }
+
+  .choice {
+    min-height: 300px;
+    padding: 24px 22px;
+  }
+
+  .choice .disc {
+    width: 112px;
+    padding: 15px;
+  }
+
+  .split {
+    margin-top: 14px;
   }
 }
 
