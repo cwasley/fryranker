@@ -218,7 +218,7 @@ export function storyTopCard(category: Category, picks: Item[]) {
           transform: 'rotate(-1.5deg)',
         }}
       >
-        <div style={cond(92, { justifyContent: 'center' })}>My fry order</div>
+        <div style={cond(92, { justifyContent: 'center' })}>My {category.one} order</div>
         <div
           style={{
             display: 'flex',

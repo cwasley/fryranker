@@ -49,7 +49,8 @@ export default async function RankerPage({ category }: { category: Category }) {
   return (
     <main className="page">
       <h1 className="sr-only">
-        The best {category.plural}, ranked by {formatCount(totalVotes)} head-to-head votes
+        The best {category.plural}, ranked by{' '}
+        {totalVotes ? `${formatCount(totalVotes)} head-to-head votes` : 'head-to-head votes'}
       </h1>
       <Ranker
         categoryKey={category.key}
@@ -65,7 +66,7 @@ export default async function RankerPage({ category }: { category: Category }) {
             items={items.slice(0, half)}
             moves={moves}
             title="Today's menu"
-            sub={`${formatCount(totalVotes)} votes so far. Tap any ${category.one} for its matchups.`}
+            sub={`${totalVotes ? `${formatCount(totalVotes)} votes so far.` : 'No votes yet.'} Tap any ${category.one} for its matchups.`}
           />
           <MenuBoard
             category={category}
@@ -91,8 +92,8 @@ export default async function RankerPage({ category }: { category: Category }) {
         ) : (
           <p>
             The {category.plural} board is new. Each {category.one} gets a rank after {NEW_UNTIL}{' '}
-            votes, and {formatCount(totalVotes)} are in so far. Pick between two at a time to set
-            the order. Updated {updated}.
+            votes, and {totalVotes ? `${formatCount(totalVotes)} are in so far` : 'none are in yet'}
+            . Pick between two at a time to set the order. Updated {updated}.
           </p>
         )}
       </section>

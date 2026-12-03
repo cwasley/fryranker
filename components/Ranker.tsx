@@ -691,6 +691,7 @@ function Receipt({ category, round, top, onAgain, onReset }: ReceiptProps) {
                 top.map((item) => item.id)
               )}
               text={`My top 5 ${category.many}. What's yours? fryranker.com`}
+              filename={`my-${category.one}-order.png`}
             />
           )}
         </div>

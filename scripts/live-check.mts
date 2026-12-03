@@ -29,6 +29,15 @@ const PAGES: { path: string; text: string }[] = [
   { path: '/top/fries/1-0-2-3-4', text: 'FryRanker' },
 ]
 
+/**
+ * Checked like `PAGES` once the site's header links to `/burgers` (preview now, production after
+ * `BURGERS_LIVE`). Until then `/burgers` must 404, so a hidden board can't leak unnoticed.
+ */
+const BURGER_PAGES: typeof PAGES = [
+  { path: '/burgers', text: 'Best Fast Food Burgers' },
+  { path: '/burgers/whopper', text: 'Burger King Whopper' },
+]
+
 const get = (url: string, init: RequestInit = {}) =>
   fetch(url, {
     ...init,
@@ -97,7 +106,32 @@ async function attempt(check: Check) {
   return once()
 }
 
-const checks = [...PAGES.map(pageCheck), sitemapCheck, ...(quick ? [] : [healthCheck])]
+const hiddenCheck = (path: string): Check => ({
+  name: `${path} (hidden until launch)`,
+  run: async () => {
+    const res = await get(SITE + path)
+    if (res.status !== 404) return `status ${res.status}, expected 404 while burgers are hidden`
+  },
+})
+
+/** Undefined when the home page doesn't load: its own check reports that. */
+const burgersLive = await get(`${SITE}/`)
+  .then(async (res) => (res.ok ? (await res.text()).includes('href="/burgers"') : undefined))
+  .catch(() => undefined)
+
+const burgerChecks =
+  burgersLive === undefined
+    ? []
+    : burgersLive
+      ? BURGER_PAGES.map(pageCheck)
+      : [hiddenCheck(BURGER_PAGES[0].path)]
+
+const checks = [
+  ...PAGES.map(pageCheck),
+  ...burgerChecks,
+  sitemapCheck,
+  ...(quick ? [] : [healthCheck]),
+]
 const results = await Promise.all(
   checks.map(async (check) => ({ name: check.name, failure: await attempt(check) }))
 )

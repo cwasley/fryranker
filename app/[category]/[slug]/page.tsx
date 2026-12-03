@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import Disc from '@/components/Disc'
 import Faq from '@/components/Faq'
-import { itemFaq } from '@/lib/faq'
+import { grammar, itemFaq } from '@/lib/faq'
 import Name from '@/components/Name'
 import {
   categoryList,
@@ -55,7 +55,7 @@ export async function generateMetadata({
     : `${ranked.fullName}: Ranked #${ranked.rank} of ${standings.ranked} ${scopeTitle}`
   const description = ranked.isNew
     ? `${ranked.fullName} just joined the ${scope} rankings on FryRanker. Vote head to head to give it a rank. ${ranked.note}`
-    : `${ranked.fullName} rank #${ranked.rank} of ${standings.ranked} ${scope} on FryRanker after ${formatCount(ranked.battles)} head-to-head votes. ${ranked.note}`
+    : `${ranked.fullName} ${grammar(category).rank} #${ranked.rank} of ${standings.ranked} ${scope} on FryRanker after ${formatCount(ranked.battles)} head-to-head votes. ${ranked.note}`
   const path = itemPath(category, ranked)
   return {
     title,
@@ -146,8 +146,8 @@ export default async function ItemPage({ params }: PageProps<'/[category]/[slug]
           {ranked.isNew ? (
             <p className="lede">
               {ranked.name} is new to the board. It gets a rank after {NEW_UNTIL} votes, so{' '}
-              {toGo === 1 ? 'one more vote does it' : `${toGo} more votes do it`}. Had them? Vote
-              below.
+              {toGo === 1 ? 'one more vote does it' : `${toGo} more votes do it`}. Had{' '}
+              {grammar(category).them}? Vote below.
             </p>
           ) : (
             <p className="lede">

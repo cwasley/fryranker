@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { categoryList } from '@/lib/categories'
 import { social } from '@/lib/metadata'
 import { DIRECT_VOTES } from '@/lib/reveal'
+import { list } from '@/lib/text'
 
 export const metadata: Metadata = {
   title: 'How the Rankings Work',
-  description:
-    'FryRanker ranks fast food fries and sauces with head-to-head votes and Elo ratings, the system chess uses. Here is how a vote moves the standings.',
+  description: `FryRanker ranks fast food ${list(categoryList.map((c) => c.many))} with head-to-head votes and Elo ratings, the system chess uses. Here is how a vote moves the standings.`,
   alternates: { canonical: '/how-it-works' },
   ...social(
     'How the Rankings Work | FryRanker',
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
   ),
 }
 
+const pairs = list(
+  categoryList.map((c) => `two ${c.many}`),
+  'or'
+)
+
 export default function HowItWorks() {
   return (
     <main className="page">
@@ -22,9 +28,8 @@ export default function HowItWorks() {
         <p className="kicker">The fine print</p>
         <h1 className="cond">How the rankings work</h1>
         <p>
-          Every vote is a head-to-head matchup: two fries (or two sauces), and you pick the one
-          you&apos;d rather eat. There are no star ratings and no reviews, just thousands of those
-          little decisions.
+          Every vote is a head-to-head matchup between {pairs}. You pick the one you&apos;d rather
+          eat. There are no star ratings and no reviews, just thousands of those little decisions.
         </p>
         <h2 className="cond">Points</h2>
         <p>

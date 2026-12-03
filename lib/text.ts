@@ -9,10 +9,10 @@ export const roundedCount = (n: number) =>
 
 export const pct = (fraction: number) => `${Math.round(fraction * 100)}%`
 
-export function list(items: string[]) {
+export function list(items: string[], conjunction: 'and' | 'or' = 'and') {
   if (items.length <= 1) return items.join('')
-  if (items.length === 2) return `${items[0]} and ${items[1]}`
-  return `${items.slice(0, -1).join(', ')}, and ${items.at(-1)}`
+  if (items.length === 2) return `${items[0]} ${conjunction} ${items[1]}`
+  return `${items.slice(0, -1).join(', ')}, ${conjunction} ${items.at(-1)}`
 }
 
 export const titleCase = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase())

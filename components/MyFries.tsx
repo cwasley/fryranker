@@ -116,7 +116,7 @@ export default function MyFries({ crowd }: Props) {
         </div>
       </div>
 
-      {!mine.length ? (
+      {!rankedCount ? (
         <section className="me-empty">
           <h2 className="cond">Nothing ranked yet</h2>
           <p>
@@ -142,7 +142,7 @@ export default function MyFries({ crowd }: Props) {
             </section>
           )}
 
-          {city && (
+          {city && mine.length > 0 && (
             <section className="me-card">
               <h2 className="cond">Try next in {city.short}</h2>
               {suggestions.length ? (
@@ -209,6 +209,7 @@ export default function MyFries({ crowd }: Props) {
                         top.map((item) => item.id)
                       )}
                       text={`My top 5 ${fries.many}. What's yours? fryranker.com`}
+                      filename={`my-${fries.one}-order.png`}
                     />
                     <ShareButton
                       className="btn"

@@ -29,13 +29,20 @@ export default function ShareButton({ path, title, text, label, className }: Pro
   )
 }
 
-type ImageProps = { path: string; text: string; label: string; className: string }
+type ImageProps = {
+  path: string
+  text: string
+  label: string
+  className: string
+  /** "my-fry-order.png". */
+  filename: string
+}
 
 /**
  * Shares the story-size receipt image (`<share path>/story`). Phones get the share sheet with the
  * PNG attached; anywhere that can't share files downloads it instead.
  */
-export function ShareImageButton({ path, text, label, className }: ImageProps) {
+export function ShareImageButton({ path, text, label, className, filename }: ImageProps) {
   const [state, setState] = useState<'idle' | 'busy' | 'saved' | 'failed'>('idle')
 
   const share = async () => {
@@ -44,7 +51,7 @@ export function ShareImageButton({ path, text, label, className }: ImageProps) {
       const res = await fetch(`${path}/story`)
       if (!res.ok) throw new Error(`Image failed: ${res.status}`)
       const blob = await res.blob()
-      const file = new File([blob], 'my-fry-order.png', { type: 'image/png' })
+      const file = new File([blob], filename, { type: 'image/png' })
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text }).catch(() => {})
         setState('idle')

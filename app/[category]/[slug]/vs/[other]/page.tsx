@@ -53,7 +53,8 @@ async function load(params: Params) {
   }
 }
 
-function headline(left: Ranked, right: Ranked, pct: number, direct: boolean) {
+function headline(left: Ranked, right: Ranked, pct: number, direct: boolean, totalVotes: number) {
+  if (!totalVotes) return `No votes yet: ${left.name} and ${right.name} start even.`
   const leader = pct >= 50 ? left : right
   const share = Math.max(pct, 100 - pct)
   const other = leader === left ? right.name : left.name
@@ -65,7 +66,10 @@ function headline(left: Ranked, right: Ranked, pct: number, direct: boolean) {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { category, standings, left, right, canonical, split: s } = await load(params)
   const title = `${category.matchupTitle(left, right)}: Which Is Better?`
-  const description = `${headline(left, right, s.pct, s.direct)} Based on ${formatCount(s.direct ? s.votes : standings.totalVotes)} votes on FryRanker, where ${left.name} is ${rankLabel(left)} and ${right.name} is ${rankLabel(right)}.`
+  const lead = headline(left, right, s.pct, s.direct, standings.totalVotes)
+  const description = standings.totalVotes
+    ? `${lead} Based on ${formatCount(s.direct ? s.votes : standings.totalVotes)} votes on FryRanker, where ${left.name} is ${rankLabel(left)} and ${right.name} is ${rankLabel(right)}.`
+    : `${lead} Pick one on FryRanker to start the ${category.plural} rankings.`
   return {
     title,
     description,
@@ -111,7 +115,7 @@ export default async function MatchupPage({ params }: { params: Params }) {
         ]}
       />
       <header className="vs-head">
-        <p className="kicker">{headline(left, right, s.pct, s.direct)}</p>
+        <p className="kicker">{headline(left, right, s.pct, s.direct, standings.totalVotes)}</p>
         <h1 className="cond">
           <Name text={left.name} /> <em>vs</em> <Name text={right.name} />
         </h1>

@@ -5,10 +5,10 @@ import { NEW_UNTIL, type HeadToHead, type Ranked } from './standings'
 import { formatCount, list, votes } from './text'
 
 /** Fries take "they" ("Five Guys Fries are"); a sauce or burger takes "it" ("Cane's Sauce is"). */
-const grammar = (category: Category) =>
+export const grammar = (category: Category) =>
   category.key === 'fries'
-    ? { are: 'Are', them: 'them', theyre: "they're", theyd: "they'd", get: 'get' }
-    : { are: 'Is', them: 'it', theyre: "it's", theyd: "it'd", get: 'gets' }
+    ? { are: 'Are', them: 'them', theyre: "they're", theyd: "they'd", get: 'get', rank: 'rank' }
+    : { are: 'Is', them: 'it', theyre: "it's", theyd: "it'd", get: 'gets', rank: 'ranks' }
 
 type ItemFaqInput = {
   category: Category
@@ -109,7 +109,7 @@ export function boardFaq(category: Category, items: Ranked[], ranked: number, to
       : []),
     {
       q: `How are the ${category.many} ranked?`,
-      a: `Two at a time. You pick the one you'd rather have, and the winner takes points from the loser, more for an upset. After ${formatCount(totalVotes)} votes, those points set the order on the menu board.`,
+      a: `Two at a time. You pick the one you'd rather have, and the winner takes points from the loser, more for an upset. ${totalVotes ? `After ${formatCount(totalVotes)} votes, those points set the order` : 'Those points set the order'} on the menu board.`,
       link: { href: '/how-it-works', label: 'How the rankings work' },
     },
     {

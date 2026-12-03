@@ -37,7 +37,9 @@ export function verdict(s: Split, pick: string) {
 
 /** Where a split comes from, for the line under a matchup's bar. */
 export function source(s: Split, totalVotes: number) {
-  return s.direct
-    ? `From ${s.votes.toLocaleString('en-US')} votes on this exact matchup.`
-    : `Based on all ${totalVotes.toLocaleString('en-US')} votes so far. Direct votes take over once this pair has ${DIRECT_VOTES}.`
+  if (s.direct) return `From ${s.votes.toLocaleString('en-US')} votes on this exact matchup.`
+  const basis = totalVotes
+    ? `Based on all ${totalVotes.toLocaleString('en-US')} votes so far.`
+    : 'No votes on this board yet.'
+  return `${basis} Direct votes take over once this pair has ${DIRECT_VOTES}.`
 }

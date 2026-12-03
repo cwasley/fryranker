@@ -49,8 +49,8 @@ Every Vercel build runs `scripts/setup-db.ts` first. It picks the database by `V
 - **Scores** live in one `items` table keyed by `(category, id)`, with a `source` column (`chain` or `local`) ready for local spots. New categories don't need a table of their own.
 - **Votes** go to `POST /api/vote` (fries), `POST /api/sauces/vote` or `POST /api/burgers/vote`. One transaction logs the vote, updates both Elo scores in `items`, and bumps the pair's head-to-head record in `matchups`. Each visitor (IP plus browser) is limited to 30 votes a minute, and each IP address to 120 (`RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_PER_IP_PER_MINUTE`). Vercel BotID (basic level, free on Hobby) checks every vote invisibly: `instrumentation-client.ts` protects `/api/vote` and `/api/*/vote` only, and `recordVote` in `lib/vote.ts` answers 403 before touching the database when the request is judged automated, which the ranker shows as an unsaved pick. A new category's vote route must match those paths and call `recordVote`. In `next dev` the check always passes. On Vercel, previews and production both run it, so `curl` and other tools outside the site are refused there; vote from the site in a browser.
 - **Pages** are statically rendered and refreshed in the background (ISR):
-  - `/` and `/sauces`: the ranker and global standings
-  - `/fries/<slug>`, `/sauces/<slug>`: one page per item with its rank and head-to-head odds
+  - `/`, `/sauces` and `/burgers`: the ranker and global standings
+  - `/fries/<slug>`, `/sauces/<slug>`, `/burgers/<slug>`: one page per item with its rank and head-to-head odds
   - `/fries/<a>/vs/<b>`: matchup pages, rendered on first visit. They stay `noindex` until a pair has 10 direct votes
   - `/top/<category>/<ids>`: the share link for someone's personal top 5 (`noindex`)
   - `/how-it-works`: how points and percentages are worked out
@@ -68,6 +68,7 @@ Every Vercel build runs `scripts/setup-db.ts` first. It picks the database by `V
 `.github/workflows/live-check.yml` runs `scripts/live-check.mts` on GitHub Actions. No other service is involved.
 
 - **Hourly (quick)**: the home page, sauces board, a fry page, a sauce page, a matchup, the LA board and a share page load with their content; the preview image each one advertises is a real image; the sitemap loads. Pages come from cache, so this barely touches the database.
+- **Burgers**: when the home page's header links to `/burgers` (preview now, production once `BURGERS_LIVE` is on), the burgers board and a burger page get the same check. While they're hidden, the check instead expects `/burgers` to 404, so a production run passes and a leak fails.
 - **Every 3 hours (full)**: also `GET /api/health`, which fails if Neon doesn't answer and reports the busiest hour of votes in the last 4. More than 300 votes in an hour fails as likely spam (real traffic peaked at 40 in Nov 2026). The endpoint wakes Neon, which is why it runs less often, and it answers only `Authorization: Bearer $HEALTH_CHECK_TOKEN`; anyone else gets a 404 before any query. Keep it that way, or calling it in a loop would spend the month's compute.
 - **Alerts**: a failure opens a GitHub issue assigned to the repo owner (label `uptime` or `live-check`), so GitHub emails it. A failing hourly check doesn't comment again, so an outage sends one email; the next passing check of the same kind closes the issue.
 - **Vote bots**: refused votes show in the Vercel dashboard under Firewall, traffic filtered to BotID. They never reach the database, so the vote-rate alert above only counts votes that passed.
