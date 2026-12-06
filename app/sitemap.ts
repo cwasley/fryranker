@@ -10,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [
     { url: absoluteUrl('/how-it-works'), changeFrequency: 'yearly', priority: 0.3 },
     { url: absoluteUrl('/privacy'), changeFrequency: 'yearly', priority: 0.2 },
+    { url: absoluteUrl('/merch'), changeFrequency: 'monthly', priority: 0.2 },
   ]
   for (const category of categoryList) {
     entries.push({ url: absoluteUrl(category.home), changeFrequency: 'hourly', priority: 1 })

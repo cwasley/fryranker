@@ -52,6 +52,8 @@ Re-check these numbers in January, and again before deciding on Fry Madness.
 
 ## Done
 
+- **Crawl paths for search** (Dec 2026): links to `noindex` matchup pages carry `rel="nofollow"` until the pair has 10 direct votes, robots.txt keeps crawlers off the ranker's `?with=` and `?a=` copies of each board, each board's intro links its city board (crawlers had no way to it but the sitemap), and `/merch` is in the sitemap. Meant to free crawl budget for the chain pages Google had found but not crawled; check them in the Dec 22 Search Console look.
+
 - **Burgers** (Dec 2026): 19 chain burgers with a glyph per build, their own board, item, matchup and share pages, and full parity with fries and sauces on My Fries. Tested on preview, then launched on Dec 3.
 - **The last missing chains** (Dec 2026): 8 more fries, 51 chains now: Cook Out, Captain D's, Wienerschnitzel, Slim Chickens, Hwy 55, Burgerville, Runza and Jollibee, each checked against the chain's own menu on Dec 3, 2026. Left out: Red Robin and Buffalo Wild Wings, which are sit-down restaurants, not fast food. Captain D's, Wienerschnitzel, Slim Chickens, Hwy 55 and Cook Out don't name their cut, so they're `Classic`; switch the `kind` if one turns out to be crinkle or shoestring.
 - **Strike-through on wrapped names** (Dec 2026): a picked-against name gets one ketchup line per line of text, so "Checkers/Rally's" and three-line burger names are crossed out in full.

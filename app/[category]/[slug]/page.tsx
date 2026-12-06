@@ -16,7 +16,7 @@ import {
 } from '@/lib/categories'
 import { getCity } from '@/lib/cities'
 import { directionsUrl } from '@/lib/items'
-import { DIRECT_VOTES, split } from '@/lib/reveal'
+import { DIRECT_VOTES, matchupRel, split } from '@/lib/reveal'
 import { getMovement, movementLabel } from '@/lib/movement'
 import { getMatchups, getStandings, NEW_UNTIL, rankLabel } from '@/lib/standings'
 import { formatCount, longestWord, titleCase } from '@/lib/text'
@@ -220,7 +220,7 @@ export default async function ItemPage({ params }: PageProps<'/[category]/[slug]
           <ol>
             {opponents.map(({ other, split: s }) => (
               <li key={other.id}>
-                <Link href={matchupPath(category, ranked, other)}>
+                <Link href={matchupPath(category, ranked, other)} rel={matchupRel(s.votes)}>
                   <Disc category={category} item={other} />
                   <span>
                     <span className="who">

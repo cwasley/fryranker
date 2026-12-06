@@ -1,6 +1,6 @@
 import type { FaqEntry } from '@/components/Faq'
 import { matchupPath, type Category } from './categories'
-import { DIRECT_VOTES, split } from './reveal'
+import { DIRECT_VOTES, matchupRel, split } from './reveal'
 import { NEW_UNTIL, type HeadToHead, type Ranked } from './standings'
 import { formatCount, list, votes } from './text'
 
@@ -67,7 +67,11 @@ export function itemFaq({
     return {
       q: `${g.are} ${ranked.fullName} better than ${other.fullName}?`,
       a: `${answer} ${detail}`,
-      link: { href: matchupPath(category, ranked, other), label: 'See the matchup' },
+      link: {
+        href: matchupPath(category, ranked, other),
+        label: 'See the matchup',
+        rel: matchupRel(s.votes),
+      },
     }
   }
 

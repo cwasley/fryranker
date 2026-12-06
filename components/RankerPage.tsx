@@ -5,7 +5,7 @@ import JsonLd from '@/components/JsonLd'
 import { boardFaq } from '@/lib/faq'
 import MenuBoard from '@/components/MenuBoard'
 import Ranker from '@/components/Ranker'
-import { itemPath, type Category } from '@/lib/categories'
+import { citiesFor, cityPath, itemPath, localsIn, type Category } from '@/lib/categories'
 import { withoutAbout } from '@/lib/items'
 import { absoluteUrl, site } from '@/lib/site'
 import { getMovement } from '@/lib/movement'
@@ -96,6 +96,14 @@ export default async function RankerPage({ category }: { category: Category }) {
             . Pick between two at a time to set the order. Updated {updated}.
           </p>
         )}
+        {/* The ranker only links a city board to visitors it places nearby, after load, so this is
+            the board's one link crawlers can see from the national pages. */}
+        {citiesFor(category).map((city) => (
+          <p key={city.key} className="intro-city">
+            Near {city.name}? <Link href={cityPath(category, city)}>The {city.short} board</Link>{' '}
+            ranks {localsIn(category, city.key).length} local spots against the chains.
+          </p>
+        ))}
       </section>
       <Faq
         title={`${category.navLabel} questions`}

@@ -6,7 +6,14 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: { userAgent: '*', disallow: '/' } }
   }
   return {
-    rules: { userAgent: '*', allow: '/', disallow: ['/api/', '/admin'] },
+    rules: {
+      userAgent: '*',
+      allow: '/',
+      // `?with=` and `?a=…&b=…` only pick the ranker's first pair. Each is a copy of its board
+      // (canonical to it), and every item and matchup page links one, so crawlers would fetch
+      // thousands of copies. Preview images (`opengraph-image?<hash>`) stay allowed.
+      disallow: ['/api/', '/admin', '/*?with=', '/*?a='],
+    },
     sitemap: absoluteUrl('/sitemap.xml'),
   }
 }
