@@ -7,14 +7,8 @@ import Name from '@/components/Name'
 import { findItem, getCategory, itemPath, matchupPath } from '@/lib/categories'
 import { sameBoard } from '@/lib/items'
 import { source, split, type Split } from '@/lib/reveal'
-import {
-  getMatchups,
-  getStandings,
-  INDEXABLE_MATCHUP_VOTES,
-  rankLabel,
-  scopeOf,
-  type Ranked,
-} from '@/lib/standings'
+import { indexableMatchup, matchupRel } from '@/lib/rivalries'
+import { getMatchups, getStandings, rankLabel, scopeOf, type Ranked } from '@/lib/standings'
 import { formatCount, longestWord } from '@/lib/text'
 import { social } from '@/lib/metadata'
 
@@ -46,6 +40,7 @@ async function load(params: Params) {
   return {
     category,
     standings,
+    matchups,
     left,
     right,
     canonical,
@@ -76,13 +71,19 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     description,
     alternates: { canonical },
     ...social(title, description, canonical),
-    robots: s.votes >= INDEXABLE_MATCHUP_VOTES ? undefined : { index: false, follow: true },
+    robots: indexableMatchup(category, left, right, s.votes)
+      ? undefined
+      : { index: false, follow: true },
   }
 }
 
 export default async function MatchupPage({ params }: { params: Params }) {
-  const { category, standings, left, right, split: s } = await load(params)
+  const { category, standings, matchups, left, right, split: s } = await load(params)
   const others = standings.items.filter((o) => o.id !== left.id && o.id !== right.id).slice(0, 8)
+  const votesBetween = (a: Ranked, b: Ranked) => {
+    const { wins, losses } = matchups.record(a.id, b.id)
+    return wins + losses
+  }
 
   const row = (label: string, a: string, b: string, aWins: boolean | null) => (
     <div>
@@ -175,7 +176,11 @@ export default async function MatchupPage({ params }: { params: Params }) {
       <section className="more">
         <h2 className="cond">More {left.name} matchups</h2>
         {others.map((o) => (
-          <Link key={o.id} href={matchupPath(category, left, o)}>
+          <Link
+            key={o.id}
+            href={matchupPath(category, left, o)}
+            rel={matchupRel(category, left, o, votesBetween(left, o))}
+          >
             vs {o.name}
           </Link>
         ))}

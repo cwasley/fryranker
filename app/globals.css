@@ -1067,6 +1067,10 @@ nav.tabs a[aria-current] {
   line-height: 1.55;
 }
 
+.intro .intro-city {
+  margin-top: 12px;
+}
+
 .faq {
   margin-top: 32px;
 }

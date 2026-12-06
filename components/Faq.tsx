@@ -1,7 +1,11 @@
 import Link from 'next/link'
 import JsonLd from './JsonLd'
 
-export type FaqEntry = { q: string; a: string; link?: { href: string; label: string } }
+export type FaqEntry = {
+  q: string
+  a: string
+  link?: { href: string; label: string; rel?: string }
+}
 
 /** Questions people search for, answered on the page and as FAQPage data. */
 export default function Faq({ title, entries }: { title: string; entries: FaqEntry[] }) {
@@ -18,7 +22,9 @@ export default function Faq({ title, entries }: { title: string; entries: FaqEnt
             {entry.link && (
               <>
                 {' '}
-                <Link href={entry.link.href}>{entry.link.label}</Link>
+                <Link href={entry.link.href} rel={entry.link.rel}>
+                  {entry.link.label}
+                </Link>
               </>
             )}
           </p>
