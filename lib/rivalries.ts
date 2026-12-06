@@ -72,10 +72,6 @@ const isRivalry = (category: Category, a: Item, b: Item) =>
 export const indexableMatchup = (category: Category, a: Item, b: Item, directVotes: number) =>
   directVotes >= DIRECT_VOTES || isRivalry(category, a, b)
 
-/**
- * `rel` for a link to a matchup page. Pages search can't show yet are `noindex`, so crawlers are
- * asked not to follow links to them: there are about 2,000, and walking them spends crawl budget
- * the item and board pages need, and helped cause the Nov 30 outage.
- */
+/** `rel` for a link to a matchup page: `nofollow` exactly when that page is `noindex`. */
 export const matchupRel = (category: Category, a: Item, b: Item, directVotes: number) =>
   indexableMatchup(category, a, b, directVotes) ? undefined : 'nofollow'
