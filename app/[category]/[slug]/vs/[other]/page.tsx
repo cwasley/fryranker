@@ -6,15 +6,9 @@ import Disc from '@/components/Disc'
 import Name from '@/components/Name'
 import { findItem, getCategory, itemPath, matchupPath } from '@/lib/categories'
 import { sameBoard } from '@/lib/items'
-import { matchupRel, source, split, type Split } from '@/lib/reveal'
-import {
-  getMatchups,
-  getStandings,
-  INDEXABLE_MATCHUP_VOTES,
-  rankLabel,
-  scopeOf,
-  type Ranked,
-} from '@/lib/standings'
+import { source, split, type Split } from '@/lib/reveal'
+import { indexableMatchup, matchupRel } from '@/lib/rivalries'
+import { getMatchups, getStandings, rankLabel, scopeOf, type Ranked } from '@/lib/standings'
 import { formatCount, longestWord } from '@/lib/text'
 import { social } from '@/lib/metadata'
 
@@ -77,7 +71,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     description,
     alternates: { canonical },
     ...social(title, description, canonical),
-    robots: s.votes >= INDEXABLE_MATCHUP_VOTES ? undefined : { index: false, follow: true },
+    robots: indexableMatchup(category, left, right, s.votes)
+      ? undefined
+      : { index: false, follow: true },
   }
 }
 
@@ -183,7 +179,7 @@ export default async function MatchupPage({ params }: { params: Params }) {
           <Link
             key={o.id}
             href={matchupPath(category, left, o)}
-            rel={matchupRel(votesBetween(left, o))}
+            rel={matchupRel(category, left, o, votesBetween(left, o))}
           >
             vs {o.name}
           </Link>

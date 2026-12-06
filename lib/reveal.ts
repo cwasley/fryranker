@@ -30,14 +30,6 @@ export function split(pick: Side, other: Side, wins: number, losses: number): Sp
   return { pct, direct: false, votes, known: !fresh && pct !== 50, fresh }
 }
 
-/**
- * `rel` for a link to a matchup page. A pair below `DIRECT_VOTES` is `noindex`, so crawlers are
- * asked not to follow it: there are about 2,000 such pages, and walking them spends crawl budget
- * the item and board pages need, and helped cause the Nov 30 outage.
- */
-export const matchupRel = (directVotes: number) =>
-  directVotes >= DIRECT_VOTES ? undefined : 'nofollow'
-
 export const isHotTake = (s: Split) => s.known && s.pct < 50
 
 /** The stamp on the pick, or nothing when there's no crowd to side with yet. */

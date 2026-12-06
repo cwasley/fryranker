@@ -1,6 +1,7 @@
 import type { FaqEntry } from '@/components/Faq'
 import { matchupPath, type Category } from './categories'
-import { DIRECT_VOTES, matchupRel, split } from './reveal'
+import { DIRECT_VOTES, split } from './reveal'
+import { matchupRel } from './rivalries'
 import { NEW_UNTIL, type HeadToHead, type Ranked } from './standings'
 import { formatCount, list, votes } from './text'
 
@@ -70,7 +71,7 @@ export function itemFaq({
       link: {
         href: matchupPath(category, ranked, other),
         label: 'See the matchup',
-        rel: matchupRel(s.votes),
+        rel: matchupRel(category, ranked, other, s.votes),
       },
     }
   }

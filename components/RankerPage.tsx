@@ -5,8 +5,16 @@ import JsonLd from '@/components/JsonLd'
 import { boardFaq } from '@/lib/faq'
 import MenuBoard from '@/components/MenuBoard'
 import Ranker from '@/components/Ranker'
-import { citiesFor, cityPath, itemPath, localsIn, type Category } from '@/lib/categories'
+import {
+  citiesFor,
+  cityPath,
+  itemPath,
+  localsIn,
+  matchupPath,
+  type Category,
+} from '@/lib/categories'
 import { withoutAbout } from '@/lib/items'
+import { rivalriesFor } from '@/lib/rivalries'
 import { absoluteUrl, site } from '@/lib/site'
 import { getMovement } from '@/lib/movement'
 import { getMatchups, getStandings, NEW_UNTIL } from '@/lib/standings'
@@ -103,6 +111,16 @@ export default async function RankerPage({ category }: { category: Category }) {
             Near {city.name}? <Link href={cityPath(category, city)}>The {city.short} board</Link>{' '}
             ranks {localsIn(category, city.key).length} local spots against the chains.
           </p>
+        ))}
+      </section>
+      <section className="more" aria-labelledby="rivalries-title">
+        <h2 id="rivalries-title" className="cond">
+          The big matchups
+        </h2>
+        {rivalriesFor(category).map(([a, b]) => (
+          <Link key={matchupPath(category, a, b)} href={matchupPath(category, a, b)}>
+            {a.name} vs {b.name}
+          </Link>
         ))}
       </section>
       <Faq

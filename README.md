@@ -51,7 +51,7 @@ Every Vercel build runs `scripts/setup-db.ts` first. It picks the database by `V
 - **Pages** are statically rendered and refreshed in the background (ISR):
   - `/`, `/sauces` and `/burgers`: the ranker and global standings
   - `/fries/<slug>`, `/sauces/<slug>`, `/burgers/<slug>`: one page per item with its rank and head-to-head odds
-  - `/fries/<a>/vs/<b>`: matchup pages, rendered on first visit. They stay `noindex` until a pair has 10 direct votes, and links to them carry `rel="nofollow"` until then (`matchupRel` in `lib/reveal.ts`)
+  - `/fries/<a>/vs/<b>`: matchup pages, rendered on first visit. They stay `noindex` until a pair has 10 direct votes, and links to them carry `rel="nofollow"` until then. The hand-picked rivalries in `lib/rivalries.ts` (McDonald's vs Five Guys, Big Mac vs Whopper…) are indexed from the start, listed under "The big matchups" on their board and in the sitemap; their split still comes from the rankings until they have 10 direct votes
   - `/top/<category>/<ids>`: the share link for someone's personal top 5 (`noindex`)
   - `/how-it-works`: how points and percentages are worked out
 - **Cached reads**: scores, head-to-head records, weekly movement and merch counts are read through Next's data cache (`lib/data-cache.ts`), so every page shares one copy instead of querying Neon each time it re-renders. The copy lasts up to an hour; a vote (or a merch tap) marks it stale, so the next page view picks it up. This keeps crawlers walking the matchup pages from using up Neon's monthly compute, which took the site down on Nov 30, 2026.
