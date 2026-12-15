@@ -3,6 +3,9 @@ import type { db } from './db'
 /** One counter in `vote_events`: a hashed key, its scope, and how many it allows per window. */
 export type Allowance = { key: string; scope: string; limit: number }
 
+/** Windows an allowance can count over. `vote_events` keeps two days of rows. */
+export type Window = '1 minute' | '30 minutes' | '1 hour' | '1 day'
+
 /**
  * Counts one use against every allowance, or none if any is used up. The check and the insert run
  * in one transaction that first takes a lock on `lockKey`, so a burst of parallel requests from
@@ -13,7 +16,7 @@ export async function claim(
   sql: ReturnType<typeof db>,
   lockKey: string,
   allowances: Allowance[],
-  window: '1 minute' | '1 hour' | '1 day'
+  window: Window
 ) {
   const keys = allowances.map((a) => a.key)
   const scopes = allowances.map((a) => a.scope)

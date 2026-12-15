@@ -2,10 +2,10 @@ import { createHash } from 'node:crypto'
 import { checkBotId } from 'botid/server'
 import { revalidateTag } from 'next/cache'
 import { getCategory, type Category } from './categories'
-import { VOTES_TAG } from './data-cache'
+import { VOTE_REFRESH_WINDOW, VOTES_TAG } from './data-cache'
 import { db } from './db'
 import { GLOBAL_K } from './elo'
-import { claim } from './allowance'
+import { claim, type Allowance } from './allowance'
 import { sameBoard } from './items'
 
 /** Votes a minute from one visitor (IP plus browser). */
@@ -27,6 +27,27 @@ export function clientKeys(request: Request, scope: string) {
   return {
     visitor: { key: hash(`${scope}|${ip}|${ua}`), scope },
     network: { key: hash(`${scope}|ip|${ip}`), scope: `${scope}:ip` },
+  }
+}
+
+/** One site-wide allowance: votes refresh the cached standings at most once per window. */
+const REFRESH: Allowance = { key: 'standings', scope: 'refresh', limit: 1 }
+
+/**
+ * Pages read cached standings (lib/data-cache.ts). Marks them stale so the next visitor's page
+ * picks up this vote while the database is awake anyway, unless another vote already did within
+ * `VOTE_REFRESH_WINDOW`: every refresh rewrites the cache and the pages built from it, and
+ * Vercel's Hobby plan pauses the site past 200,000 cache writes a month. A vote that skips the
+ * refresh still shows up by the next one, or within the hour. The vote is already saved, so a
+ * failure here is logged and doesn't fail it.
+ */
+async function refreshStandings(sql: ReturnType<typeof db>) {
+  try {
+    if (await claim(sql, `refresh:${REFRESH.key}`, [REFRESH], VOTE_REFRESH_WINDOW)) {
+      revalidateTag(VOTES_TAG, 'max')
+    }
+  } catch (error) {
+    console.error('Error refreshing standings after a vote:', error)
   }
 }
 
@@ -131,9 +152,7 @@ export async function recordVote(request: Request, categoryKey: string) {
 
     const [, updated] = await sql.transaction(voteStatements(sql, category, winnerId, loserId))
 
-    // Pages read cached standings (lib/data-cache.ts). Mark them stale so the next visitor's page
-    // picks up this vote while the database is awake anyway.
-    revalidateTag(VOTES_TAG, 'max')
+    await refreshStandings(sql)
 
     if (Math.random() < 0.01) {
       await sql`DELETE FROM vote_events WHERE created_at < NOW() - INTERVAL '2 days'`
