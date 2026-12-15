@@ -4,7 +4,7 @@ import { designs } from '@/lib/merch'
 import { getMerchInterest } from '@/lib/merch-interest'
 import { social } from '@/lib/metadata'
 
-export const revalidate = 300
+export const revalidate = 3600
 
 const title = 'FryRanker Merch'
 const description =

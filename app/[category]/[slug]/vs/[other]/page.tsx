@@ -12,10 +12,11 @@ import { getMatchups, getStandings, rankLabel, scopeOf, type Ranked } from '@/li
 import { formatCount, longestWord } from '@/lib/text'
 import { social } from '@/lib/metadata'
 
-export const revalidate = 3600
+export const revalidate = 86400
 
-// Rendered on first request, then cached: there are about 2,000 pairs, and crawlers walk them
-// all. A vote marks them stale sooner (lib/data-cache.ts).
+// Rendered on first request, then cached for a day: there are about 2,000 pairs, and crawlers
+// walk them all, so each rebuild is a cache write. They read the daily copy of the vote data,
+// which votes don't mark stale (lib/data-cache.ts).
 export const generateStaticParams = () => []
 
 type Params = PageProps<'/[category]/[slug]/vs/[other]'>['params']
@@ -31,8 +32,8 @@ async function load(params: Params) {
   if (canonical !== `${category.base}/${slug}/vs/${other}`) permanentRedirect(canonical)
 
   const [standings, matchups] = await Promise.all([
-    getStandings(category, scopeOf(a, b)),
-    getMatchups(category),
+    getStandings(category, scopeOf(a, b), 'daily'),
+    getMatchups(category, 'daily'),
   ])
   const left = standings.items.find((item) => item.id === a.id)!
   const right = standings.items.find((item) => item.id === b.id)!

@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 import type { Category } from './categories'
-import { DATA_REVALIDATE, VOTES_TAG } from './data-cache'
+import { DAILY_REVALIDATE, DATA_REVALIDATE, VOTES_TAG, type Freshness } from './data-cache'
 import { db } from './db'
 import { START_SCORE } from './elo'
 import type { Item } from './items'
@@ -22,16 +22,20 @@ export type HeadToHead = { wins: number; losses: number }
 
 type ScoreRow = { id: number; score: number; battles: number }
 
-/** Every item's score and battle count, shared by every page (see `lib/data-cache.ts`). */
-const readScores = unstable_cache(
-  async (key: Category['key']) =>
-    (await db()`SELECT id, score, battles FROM items WHERE category = ${key}`) as ScoreRow[],
-  ['scores'],
-  { revalidate: DATA_REVALIDATE, tags: [VOTES_TAG] }
-)
+const queryScores = async (key: Category['key']) =>
+  (await db()`SELECT id, score, battles FROM items WHERE category = ${key}`) as ScoreRow[]
 
-const getScores = cache(async (category: Category) => {
-  const rows = await readScores(category.key)
+/** Every item's score and battle count, shared by every page (see `lib/data-cache.ts`). */
+const readScores: Record<Freshness, typeof queryScores> = {
+  hourly: unstable_cache(queryScores, ['scores'], {
+    revalidate: DATA_REVALIDATE,
+    tags: [VOTES_TAG],
+  }),
+  daily: unstable_cache(queryScores, ['scores-daily'], { revalidate: DAILY_REVALIDATE }),
+}
+
+const getScores = cache(async (category: Category, freshness: Freshness) => {
+  const rows = await readScores[freshness](category.key)
   return new Map(rows.map((row) => [row.id, row]))
 })
 
@@ -41,8 +45,12 @@ const getScores = cache(async (category: Category) => {
  * spot's points mean the same as a chain's. `totalVotes` always counts every vote in the category.
  */
 export const getStandings = cache(
-  async (category: Category, cityKey?: string): Promise<Standings> => {
-    const scores = await getScores(category)
+  async (
+    category: Category,
+    cityKey?: string,
+    freshness: Freshness = 'hourly'
+  ): Promise<Standings> => {
+    const scores = await getScores(category, freshness)
     const withScores = category.items.map((item) => ({
       ...item,
       score: scores.get(item.id)?.score ?? START_SCORE,
@@ -74,18 +82,22 @@ const pairKey = (a: number, b: number) => (a < b ? `${a}:${b}` : `${b}:${a}`)
 
 type PairRow = { a: number; b: number; a_wins: number; b_wins: number }
 
-/** Every pair's head-to-head record, shared by every page (see `lib/data-cache.ts`). */
-const readMatchups = unstable_cache(
-  async (key: Category['key']) =>
-    (await db()`
-      SELECT a, b, a_wins, b_wins FROM matchups WHERE category = ${key}
-    `) as PairRow[],
-  ['matchups'],
-  { revalidate: DATA_REVALIDATE, tags: [VOTES_TAG] }
-)
+const queryMatchups = async (key: Category['key']) =>
+  (await db()`
+    SELECT a, b, a_wins, b_wins FROM matchups WHERE category = ${key}
+  `) as PairRow[]
 
-export const getMatchups = cache(async (category: Category) => {
-  const rows = await readMatchups(category.key)
+/** Every pair's head-to-head record, shared by every page (see `lib/data-cache.ts`). */
+const readMatchups: Record<Freshness, typeof queryMatchups> = {
+  hourly: unstable_cache(queryMatchups, ['matchups'], {
+    revalidate: DATA_REVALIDATE,
+    tags: [VOTES_TAG],
+  }),
+  daily: unstable_cache(queryMatchups, ['matchups-daily'], { revalidate: DAILY_REVALIDATE }),
+}
+
+export const getMatchups = cache(async (category: Category, freshness: Freshness = 'hourly') => {
+  const rows = await readMatchups[freshness](category.key)
   const pairs = new Map(rows.map((row) => [pairKey(row.a, row.b), row]))
   return {
     /** Head-to-head record of `id` against `opponent`, counted since matchups were first logged. */

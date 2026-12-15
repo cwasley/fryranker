@@ -4,7 +4,8 @@ import { sameBoard } from '@/lib/items'
 import { OG_SIZE } from '@/lib/og'
 import { matchupCard } from '@/lib/og-cards'
 
-export const revalidate = 3600
+// Daily, like the matchup page it previews.
+export const revalidate = 86400
 export const alt = 'Head-to-head split between two picks on FryRanker'
 export const size = OG_SIZE
 export const contentType = 'image/png'

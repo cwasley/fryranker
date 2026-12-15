@@ -19,7 +19,7 @@ import { getMatchups, getStandings, rankLabel } from '@/lib/standings'
 import { visitorKeys } from '@/lib/visitor'
 import { formatCount, titleCase } from '@/lib/text'
 
-export const revalidate = 300
+export const revalidate = 3600
 export const dynamicParams = false
 
 export const generateStaticParams = () =>

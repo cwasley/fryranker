@@ -3,7 +3,7 @@ import MyFries from '@/components/MyFries'
 import { categoryList, citiesFor } from '@/lib/categories'
 import { crowdLabel, getStandings } from '@/lib/standings'
 
-export const revalidate = 600
+export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'My Fries',

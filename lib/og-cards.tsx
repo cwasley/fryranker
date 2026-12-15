@@ -85,10 +85,11 @@ export async function itemCard(category: Category, item: Item) {
   )
 }
 
+/** Reads the daily copy of the vote data, like the matchup page (see `lib/data-cache.ts`). */
 export async function matchupCard(category: Category, a: Item, b: Item) {
   const [{ items }, matchups] = await Promise.all([
-    getStandings(category, scopeOf(a, b)),
-    getMatchups(category),
+    getStandings(category, scopeOf(a, b), 'daily'),
+    getMatchups(category, 'daily'),
   ])
   const left = items.find((entry) => entry.id === a.id)!
   const right = items.find((entry) => entry.id === b.id)!

@@ -5,7 +5,9 @@ import { absoluteUrl } from '@/lib/site'
 import { indexableMatchup, rivalriesFor } from '@/lib/rivalries'
 import { getMatchups } from '@/lib/standings'
 
-export const revalidate = 3600
+// Daily, and from the same copy as the matchup pages, so a matchup is listed the day its page
+// stops saying noindex.
+export const revalidate = 86400
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [
@@ -29,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.8,
       })
     }
-    const matchups = await getMatchups(category)
+    const matchups = await getMatchups(category, 'daily')
     const paths = new Set(rivalriesFor(category).map(([a, b]) => matchupPath(category, a, b)))
     for (const pair of matchups.pairs) {
       const a = category.items.find((item) => item.id === pair.a)

@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import RankerPage, { rankerMetadata } from '@/components/RankerPage'
 import { categoryList, getCategory } from '@/lib/categories'
 
-export const revalidate = 300
+export const revalidate = 3600
 export const dynamicParams = false
 
 // Fries live at `/`; next.config redirects `/fries` there.
