@@ -23,7 +23,7 @@ import { getMatchups, getStandings, NEW_UNTIL, rankLabel } from '@/lib/standings
 import { formatCount, longestWord, titleCase } from '@/lib/text'
 import { social } from '@/lib/metadata'
 
-export const revalidate = 600
+export const revalidate = 3600
 export const dynamicParams = false
 
 export const generateStaticParams = () =>
