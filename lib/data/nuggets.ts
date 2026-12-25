@@ -111,7 +111,7 @@ export const nuggets: Item[] = [
     tags: ['Ring-shaped', 'Crispy', 'Shareable', 'Dip-friendly'],
     note: 'A nugget with a hole in it. More edge, more crunch.',
     about:
-      "White Castle Chicken Rings are breaded chicken in the shape of an onion ring, sold as a snack and stacked on sliders with cheese. White Castle's own headline says its customers prefer them to chicken nuggets by nearly 9 to 1.",
+      "White Castle Chicken Rings are breaded chicken in the shape of an onion ring, sold as a snack and stacked on sliders with cheese. In a 2020 survey of its email subscribers, White Castle said more than 87% preferred them to chicken nuggets.",
   },
   {
     id: 10,
