@@ -5,9 +5,9 @@ import { matchupRel } from './rivalries'
 import { NEW_UNTIL, type HeadToHead, type Ranked } from './standings'
 import { formatCount, list, votes } from './text'
 
-/** Fries take "they" ("Five Guys Fries are"); a sauce or burger takes "it" ("Cane's Sauce is"). */
+/** Fries and nuggets take "they" ("Five Guys Fries are"); a sauce or burger, "it" ("Cane's Sauce is"). */
 export const grammar = (category: Category) =>
-  category.key === 'fries'
+  category.key === 'fries' || category.key === 'nuggets'
     ? { are: 'Are', them: 'them', theyre: "they're", theyd: "they'd", get: 'get', rank: 'rank' }
     : { are: 'Is', them: 'it', theyre: "it's", theyd: "it'd", get: 'gets', rank: 'ranks' }
 

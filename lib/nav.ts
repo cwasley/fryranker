@@ -6,6 +6,7 @@ export const nav = {
   fries: { key: 'fries', home: '/', base: '/fries', navLabel: 'Fries' },
   sauces: { key: 'sauces', home: '/sauces', base: '/sauces', navLabel: 'Sauces' },
   burgers: { key: 'burgers', home: '/burgers', base: '/burgers', navLabel: 'Burgers' },
+  nuggets: { key: 'nuggets', home: '/nuggets', base: '/nuggets', navLabel: 'Nuggets' },
 } as const
 
 export type NavCategory = (typeof nav)[keyof typeof nav]
