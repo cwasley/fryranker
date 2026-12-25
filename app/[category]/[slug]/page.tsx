@@ -82,7 +82,9 @@ export default async function ItemPage({ params }: PageProps<'/[category]/[slug]
   const favored = opponents.filter((o) => !o.other.isNew && o.split.pct > 50).length
   const above = standings.items[ranked.rank - 2]
   const below = standings.items[ranked.rank]
-  const tags = category.key === 'fries' ? [ranked.kind, ...ranked.tags] : ranked.tags
+  // Where `kind` is a style rather than the restaurant, it leads the list.
+  const styled = category.key === 'fries' || category.key === 'nuggets'
+  const tags = styled ? [ranked.kind, ...ranked.tags] : ranked.tags
   const faq = itemFaq({
     category,
     ranked,

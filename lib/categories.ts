@@ -2,6 +2,7 @@ import { fries } from './data/fries'
 import { localFries } from './data/local/fries'
 import { sauces } from './data/sauces'
 import { burgers } from './data/burgers'
+import { nuggets } from './data/nuggets'
 import { cities, type City } from './cities'
 import { nav, navList, type NavCategory } from './nav'
 import type { Item } from './items'
@@ -10,7 +11,7 @@ export type Insight = { label: string; value: string; hint: string }
 
 export type Category = {
   /** Also the `category` value on this category's rows in `items`, `matchups` and `votes`. */
-  key: 'fries' | 'sauces' | 'burgers'
+  key: 'fries' | 'sauces' | 'burgers' | 'nuggets'
   items: Item[]
   /** Where the ranker lives. */
   home: string
@@ -130,6 +131,31 @@ const burgerInsights = (top: Item[]): Insight[] => {
   ]
 }
 
+const nuggetInsights = (top: Item[]): Insight[] => {
+  const styles = new Map<string, number>()
+  for (const item of top) styles.set(item.kind, (styles.get(item.kind) ?? 0) + 1)
+  const hand = styles.get('Hand-breaded') ?? 0
+  const spicy = styles.has('Spicy')
+  return [
+    {
+      label: 'Breading',
+      value:
+        hand >= 3
+          ? 'Hand-breaded fan'
+          : styles.has('Grilled')
+            ? 'Breading optional'
+            : 'Classic crunch',
+      hint: 'Based on winners',
+    },
+    {
+      label: 'Heat',
+      value: spicy ? 'Brings the heat' : 'Saves it for the sauce',
+      hint: 'Spicy vs mild',
+    },
+    { label: 'Style lane', value: leading(styles, 'Mixed bag'), hint: 'Top 5 trend' },
+  ]
+}
+
 export const categories: Record<Category['key'], Category> = {
   fries: {
     ...nav.fries,
@@ -170,6 +196,19 @@ export const categories: Record<Category['key'], Category> = {
     insights: burgerInsights,
     matchupTitle: (a, b) => `${a.fullName} vs ${b.fullName}`,
   },
+  nuggets: {
+    ...nav.nuggets,
+    items: nuggets,
+    one: 'nugget',
+    many: 'nuggets',
+    plural: 'fast food chicken nuggets',
+    kindLabel: 'Style',
+    ticketTitle: "What's in the box",
+    voteApi: '/api/nuggets/vote',
+    storageKey: 'nuggetranker',
+    insights: nuggetInsights,
+    matchupTitle: (a, b) => `${a.name} vs ${b.name} Nuggets`,
+  },
 }
 
 /**
@@ -178,7 +217,12 @@ export const categories: Record<Category['key'], Category> = {
  * preview image, vote, sitemap entry and the nav tab then 404s or disappears. Server-only: the
  * browser has no `VERCEL_ENV`, so client components get the live categories from server props.
  */
-const live: Record<Category['key'], boolean> = { fries: true, sauces: true, burgers: true }
+const live: Record<Category['key'], boolean> = {
+  fries: true,
+  sauces: true,
+  burgers: true,
+  nuggets: process.env.VERCEL_ENV !== 'production',
+}
 
 /** Every category, live or not. Only database setup uses this, so rows exist before launch. */
 export const allCategories = Object.values(categories)

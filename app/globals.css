@@ -179,9 +179,17 @@ nav.tabs a[aria-current] {
 .cats {
   display: flex;
   gap: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* Five tabs or more sit closer together so they fit a 375px phone. */
+.cats:has(a:nth-child(5)) {
+  gap: clamp(8px, 2vw, 18px);
 }
 
 .cats a {
+  flex: none;
   text-decoration: none;
   font-weight: 800;
   font-size: 13px;

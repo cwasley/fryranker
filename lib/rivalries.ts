@@ -40,6 +40,15 @@ const picks: Record<Category['key'], [string, string][]> = {
     ['double-double', 'shackburger'],
     ['double-double', 'whataburger'],
   ],
+  nuggets: [
+    ['mcdonalds', 'chick-fil-a'],
+    ['mcdonalds', 'wendys'],
+    ['mcdonalds', 'burger-king'],
+    ['mcdonalds', 'kfc'],
+    ['wendys', 'wendys-spicy'],
+    ['chick-fil-a', 'chick-fil-a-grilled'],
+    ['chick-fil-a', 'kfc'],
+  ],
 }
 
 // Resolved once at startup, so a typo or a renamed slug fails the build instead of a page.

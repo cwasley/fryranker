@@ -316,6 +316,158 @@ function burger(build: BurgerBuild) {
   return `<g transform="translate(32 32) scale(1.2) translate(-32 -32)">${out}</g>`
 }
 
+type Nugget = 'tempura' | 'breaded' | 'spicy' | 'hand' | 'grilled' | 'star' | 'ring' | 'bite'
+
+const nuggetOf = (kind: string): Nugget => {
+  const k = kind.toLowerCase()
+  if (k.includes('tempura')) return 'tempura'
+  if (k.includes('spicy')) return 'spicy'
+  if (k.includes('hand')) return 'hand'
+  if (k.includes('grill')) return 'grilled'
+  if (k.includes('star')) return 'star'
+  if (k.includes('ring')) return 'ring'
+  if (k.includes('bite')) return 'bite'
+  return 'breaded'
+}
+
+const TEMPURA = '#f6c65b'
+const CRUMB = '#e39a35'
+const CRUST = '#cf7f2a'
+const FIRE = '#dd5a22'
+const GRILLED = '#e8b98a'
+const CHAR = '#7a4522'
+
+type Point = [number, number]
+
+/** A closed, rounded outline through points around (cx, cy), one radius per point. */
+function blob(cx: number, cy: number, radii: number[], squash = 0.82, turn = 0) {
+  const at = radii.map((r, i): Point => {
+    const t = turn + (i / radii.length) * Math.PI * 2
+    return [cx + r * Math.cos(t), cy + r * squash * Math.sin(t)]
+  })
+  const mid = ([ax, ay]: Point, [bx, by]: Point) =>
+    `${((ax + bx) / 2).toFixed(1)},${((ay + by) / 2).toFixed(1)}`
+  let d = `M${mid(at[at.length - 1], at[0])}`
+  at.forEach((p, i) => {
+    d += ` Q${p[0].toFixed(1)},${p[1].toFixed(1)} ${mid(p, at[(i + 1) % at.length])}`
+  })
+  return `${d} Z`
+}
+
+/** Crumbs or flecks of seasoning scattered on a nugget. */
+const flecks = (points: Point[], fill: string, r = 1.3) =>
+  points.map(([x, y]) => `<circle fill="${fill}" cx="${x}" cy="${y}" r="${r}"/>`).join('')
+
+/** The short highlight that makes a shape read as fried and round. */
+const shine = (x: number, y: number) =>
+  `<path fill="none" stroke="#fff6e5" stroke-width="2" stroke-linecap="round" d="M${x},${y} q4,-4 9,-4"/>`
+
+/** Three nuggets in a pile, the front one last. */
+const pile = (fill: string, radii: number[], extra: string, squash?: number) =>
+  `<path ${outlined(fill)} d="${blob(20, 25, radii, squash, 0.5)}"/>` +
+  `<path ${outlined(fill)} d="${blob(45, 27, radii, squash, 2.1)}"/>` +
+  `<path ${outlined(fill)} d="${blob(32, 44, radii, squash, 3.6)}"/>` +
+  extra
+
+const SMOOTH = [15, 14, 16, 14, 15, 13]
+const CRAGGY = [16.5, 12.5, 17, 13.5, 15.5, 13, 17.5, 13, 16, 13.5, 17, 12.5, 16, 13]
+const CRUMBS: Point[] = [
+  [15, 27],
+  [24, 21],
+  [41, 30],
+  [50, 24],
+  [26, 46],
+  [33, 50],
+  [39, 43],
+]
+
+const starPath = (cx: number, cy: number, r: number, turn: number) => {
+  let d = ''
+  for (let i = 0; i < 10; i++) {
+    const t = turn - Math.PI / 2 + (i * Math.PI) / 5
+    const radius = i % 2 ? r * 0.56 : r
+    d += `${d ? ' L' : 'M'}${(cx + radius * Math.cos(t)).toFixed(1)},${(cy + radius * Math.sin(t)).toFixed(1)}`
+  }
+  return `${d} Z`
+}
+
+const starNugget = (cx: number, cy: number, r: number, turn: number) => {
+  const d = starPath(cx, cy, r, turn)
+  // A thick outline under a thick fill rounds the points, like breading does.
+  return (
+    `<path fill="${INK}" stroke="${INK}" stroke-width="8" stroke-linejoin="round" d="${d}"/>` +
+    `<path fill="${CRUMB}" stroke="${CRUMB}" stroke-width="4" stroke-linejoin="round" d="${d}"/>`
+  )
+}
+
+const ringNugget = (cx: number, cy: number) =>
+  `<ellipse fill="none" stroke="${INK}" stroke-width="11" cx="${cx}" cy="${cy}" rx="12" ry="9"/>` +
+  `<ellipse fill="none" stroke="${CRUMB}" stroke-width="7" cx="${cx}" cy="${cy}" rx="12" ry="9"/>`
+
+const nuggetShapes: Record<Nugget, () => string> = {
+  tempura: () => pile(TEMPURA, SMOOTH, shine(12, 22) + shine(38, 24) + shine(24, 41)),
+  breaded: () => pile(CRUMB, SMOOTH, flecks(CRUMBS, '#fbe0a4') + shine(24, 40)),
+  spicy: () => pile(FIRE, SMOOTH, flecks(CRUMBS, '#7d1408', 1.6) + shine(24, 40)),
+  hand: () => pile(CRUST, CRAGGY, flecks(CRUMBS, '#f3c27a', 1.5)),
+  grilled: () =>
+    pile(
+      GRILLED,
+      SMOOTH,
+      [
+        'M13,29 L23,18',
+        'M20,31 L29,21',
+        'M38,31 L47,20',
+        'M45,33 L54,23',
+        'M24,49 L34,36',
+        'M32,51 L42,39',
+      ]
+        .map(
+          (d) =>
+            `<path fill="none" stroke="${CHAR}" stroke-width="2.8" stroke-linecap="round" d="${d}"/>`
+        )
+        .join('')
+    ),
+  star: () =>
+    starNugget(20, 22, 12, -0.25) +
+    starNugget(46, 25, 12, 0.3) +
+    starNugget(31, 45, 13, 0.05) +
+    flecks(
+      [
+        [18, 22],
+        [23, 25],
+        [44, 26],
+        [49, 24],
+        [29, 45],
+        [34, 48],
+      ],
+      '#fbe0a4'
+    ),
+  ring: () => ringNugget(21, 22) + ringNugget(44, 28) + ringNugget(28, 45),
+  bite: () =>
+    (
+      [
+        [22, 25, 0.2],
+        [42, 25, 1.1],
+        [14, 42, 2.3],
+        [50, 42, 3.1],
+        [32, 41, 0.8],
+      ] as [number, number, number][]
+    )
+      .map(
+        ([cx, cy, turn]) =>
+          `<path ${outlined(CRUMB)} d="${blob(cx, cy, [11, 9.5, 11.5, 9.5, 11, 9], 0.9, turn)}"/>` +
+          flecks(
+            [
+              [cx - 3, cy + 1],
+              [cx + 3, cy - 2],
+            ],
+            '#fbe0a4',
+            1.2
+          )
+      )
+      .join(''),
+}
+
 /** The item's glyph as a standalone SVG document. */
 export function glyphSvg(category: Category, item: Item) {
   const inner =
@@ -323,6 +475,8 @@ export function glyphSvg(category: Category, item: Item) {
       ? dipCup(item.color ?? '#c8231a')
       : category.key === 'burgers'
         ? burger(item.build ?? 'single')
-        : shapes[cutOf(item.kind)]()
+        : category.key === 'nuggets'
+          ? nuggetShapes[nuggetOf(item.kind)]()
+          : shapes[cutOf(item.kind)]()
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">${inner}</svg>`
 }

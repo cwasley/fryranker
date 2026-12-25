@@ -7,7 +7,7 @@ export type Item = {
   slug: string
   name: string
   fullName: string
-  /** Fry style, or the restaurant for sauces and burgers. */
+  /** Fry or nugget style, or the restaurant for sauces and burgers. */
   kind: string
   /** Sauce color for its dipping-cup glyph. */
   color?: string
