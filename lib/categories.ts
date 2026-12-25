@@ -221,7 +221,7 @@ const live: Record<Category['key'], boolean> = {
   fries: true,
   sauces: true,
   burgers: true,
-  nuggets: process.env.VERCEL_ENV !== 'production',
+  nuggets: true,
 }
 
 /** Every category, live or not. Only database setup uses this, so rows exist before launch. */
